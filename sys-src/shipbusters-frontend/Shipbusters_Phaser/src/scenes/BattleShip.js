@@ -40,7 +40,45 @@ export class BattleShip extends Phaser.Scene {
 
         });
 
-        
+        this.input.on('dragend', (pointer, gameObject) => {
+
+            const x = gameObject.x;
+            const y = gameObject.y;
+            const shiptype = gameObject.texture.key;
+            let shipLength = 0;
+            switch(shiptype){
+                case 'carrier':
+                    shipLength = 4;
+                    break;
+                default:
+                    break;
+            }
+
+            for(let i = 1; i < 11; i++){
+                if(A[i][0] == x){
+                    for(let a = 1; a < 11; a++){
+                        if(A[0][a] == y){
+                            if(i+shipLength < 11){//direction missing
+                                switch(shiptype){
+                                case 'carrier':
+                                    //insert direction
+                                    gameObject.disableInteractive();
+                                    for(let j = 0; j < shipLength; j++){
+                                        A[i+j][a] = 1; //belegt
+                                    }
+                                    break;
+                                default:
+                                    break;
+                                }
+                            }
+                            
+                        }
+                    } 
+                }
+                 
+            }
+
+        });
     }
 
     update() {
