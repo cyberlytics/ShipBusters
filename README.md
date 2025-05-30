@@ -97,6 +97,8 @@ Setup test:
     jest:
         npm install --save-dev jest
 
+    in order to execute, cd into directory where tests and code to test is stored, write npm test into the cmd
+
     Nightwatch with Phase-2-e extension: not done yet
     https://www.npmjs.com/package/phase-2-e
         npm install -g nightwatch
