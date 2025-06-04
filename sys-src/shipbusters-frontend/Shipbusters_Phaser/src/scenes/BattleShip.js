@@ -6,8 +6,15 @@ export class BattleShip extends Phaser.Scene {
 
     preload() {
         this.load.image('background', 'assets/space.png');
-        this.load.image('carrier', 'assets/carrier.png');
         this.load.image('weiß', 'assets/weiß.PNG');
+        this.load.image('carrier_h', 'assets/carrier_X5_H.png');
+        this.load.image('carrier_q', 'assets/carrier_X5_Q.png');
+        this.load.image('battleship_q', 'assets/battleship_X4_Q.png');
+        this.load.image('battleship_h', 'assets/battleship_X4_H.png');
+        this.load.image('cruiser_q', 'assets/cruiser_X3_Q.png');
+        this.load.image('cruiser_h', 'assets/cruiser_X3_H.png');
+        this.load.image('destroyer_q', 'assets/destroyer_X2_Q.png');
+        this.load.image('destroyer_h', 'assets/destroyer_X2_H.png');
     }
 
     create() {
@@ -24,10 +31,32 @@ export class BattleShip extends Phaser.Scene {
                 this.add.image(220 + i*40, 40 + a*40, 'weiß');
             }   
         }
+        // create ships to the right of the board and make them draggable
+        const carrier_q = this.add.image(640, 40, 'carrier_q').setOrigin(0,0.5);
+        const battleship_q = this.add.image(640, 120, 'battleship_q').setOrigin(0,0.5); // left middle 
+        const cruiser1_q = this.add.image(640, 200, 'cruiser_q').setOrigin(0,0.5);
+        const cruiser2_q = this.add.image(640, 280, 'cruiser_q').setOrigin(0,0.5);
+        const destroyer_q = this.add.image(640, 360, 'destroyer_q').setOrigin(0,0.5);
 
-        const ship = this.add.image(640, 620, 'carrier').setOrigin(0,0.5); // left middle 
-
-        ship.setInteractive({ draggable:true});
+        carrier_q.setInteractive({draggable:true});
+        battleship_q.setInteractive({ draggable:true});
+        cruiser1_q.setInteractive({draggable:true});
+        cruiser2_q.setInteractive({draggable:true});
+        destroyer_q.setInteractive({draggable:true});
+         
+        // create ships under the board and make them draggable
+        const carrier_h = this.add.image(200, 560, 'carrier_h').setOrigin(0,0.5);
+		const battleship_h = this.add.image(280, 560, 'battleship_h').setOrigin(0,0.5); // left middle 
+		const cruiser1_h = this.add.image(360, 560, 'cruiser_h').setOrigin(0,0.5);
+		const cruiser2_h = this.add.image(440, 560, 'cruiser_h').setOrigin(0,0.5);
+		const destroyer_h = this.add.image(520, 560, 'destroyer_h').setOrigin(0,0.5);
+		
+		carrier_h.setInteractive({draggable:true});
+		battleship_h.setInteractive({ draggable:true});
+		cruiser1_h.setInteractive({draggable:true});
+		cruiser2_h.setInteractive({draggable:true});
+		destroyer_h.setInteractive({draggable:true});
+        
 
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
 
@@ -47,7 +76,7 @@ export class BattleShip extends Phaser.Scene {
             const shiptype = gameObject.texture.key;
             let shipLength = 0;
             switch(shiptype){
-                case 'carrier':
+                case 'battleship_q':
                     shipLength = 4;
                     break;
                 default:
@@ -60,7 +89,7 @@ export class BattleShip extends Phaser.Scene {
                         if(A[0][a] == y){
                             if(i+shipLength < 11){//direction missing
                                 switch(shiptype){
-                                case 'carrier':
+                                case 'battleship_q':
                                     //insert direction
                                     gameObject.disableInteractive();
                                     for(let j = 0; j < shipLength; j++){
