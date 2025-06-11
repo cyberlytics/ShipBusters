@@ -40,8 +40,21 @@ export class BattleShip extends Phaser.Scene {
                 if(i == 0){
                     B[0][a+1] = 40 + a*40;
                 }
-                this.add.image(820 + i*40, 40 + a*40, 'weiß');
                 // Add possibility to click the tiles 
+                const tile = this.add.image(820 + i*40, 40 + a*40, 'weiß');
+                tile.setInteractive();
+                tile.on('pointerdown', () => {
+                    console.log(`Tile clicked at grid [${i}, ${a}]`);
+                    // Insert the communication to the other player
+                    tile.setTint(0xff0000); // set tile to red
+                });
+
+                tile.on('pointerover', () => {
+                tile.setTint(0xaaaaaa); // grey on hover
+                });
+                tile.on('pointerout', () => {
+                tile.clearTint(); // reset color
+                });
             }   
         }
 
