@@ -119,7 +119,7 @@ export class BattleShip extends Phaser.Scene {
                         if(A[0][a] == y){
                             let comb = 0;
                             let lr = shiptype.includes("_q");
-                            if(lr) comb = i + shipLength;
+                            if(lr) comb = i + shipLength - 1;
                             else comb = a + shipLength;
                             if(comb < 11){
                                 switch(lr){
