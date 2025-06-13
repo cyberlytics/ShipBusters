@@ -47,13 +47,18 @@ export class BattleShip extends Phaser.Scene {
                     console.log(`Tile clicked at grid [${i}, ${a}]`);
                     // Insert the communication to the other player
                     tile.setTint(0xff0000); // set tile to red
+                    tile.marked = true;
                 });
 
                 tile.on('pointerover', () => {
+                if(!tile.marked){
                 tile.setTint(0xaaaaaa); // grey on hover
+                }
                 });
                 tile.on('pointerout', () => {
-                tile.clearTint(); // reset color
+                if(!tile.marked){
+                    tile.clearTint(); // reset color
+                }
                 });
             }   
         }
