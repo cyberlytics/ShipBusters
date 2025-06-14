@@ -22,14 +22,14 @@
 
             <!-- add elements via dom manipulation to this area -->
             <section class="gameboards">
-                <div class="board"></div>
-                <div class="board"></div>
+                <div class="board" id="ownPlayBoard"></div>
+                <div class="board" id="enemyPlayBoard"></div>
             </section>
 
             <!-- footer: join a game or let someone else join yours -->
             <footer class="footer">
                 <p>
-                    Invite a player with code: <strong>blablabla</strong>
+                    Invite a player with code: <button hidden>Create a lobby</button><strong>blablabla</strong>
                 </p>
                 <div class="join">
                     <label for="joinInput">Join a game:</label>
