@@ -1,3 +1,5 @@
+//import { io } from "socket.io-client";
+
 export class BattleShip extends Phaser.Scene {
 
     constructor() {
@@ -18,19 +20,12 @@ export class BattleShip extends Phaser.Scene {
     }
 
     create() {
+        const availableShipsMAX = 5;
         this.background = this.add.tileSprite(640, 360, 1280, 720, 'background');
-        
-        const A = Array.from({ length:11}, () => Array(11).fill(0));
+        this.ships = this.add.group();
+        let availableShips = availableShipsMAX;
 
-        for(let i = 0; i < 10; i++){
-            A[i+1][0] = 200 + i*40;
-            for(let a = 0; a < 10; a++){
-                if(i == 0){
-                    A[0][a+1] = 40 + a*40;
-                }
-                this.add.image(220 + i*40, 40 + a*40, 'weiß');
-            }   
-        }
+        let A = this.fillPlayerArray();
 
         const B = Array.from({ length:11}, () => Array(11).fill(0));
 
@@ -63,33 +58,9 @@ export class BattleShip extends Phaser.Scene {
             }   
         }
 
-        // create ships to the right of the board and make them draggable
-        // from left to right
-        const carrier_q = this.add.image(640, 40, 'carrier_q').setOrigin(0,0.5);
-        const battleship_q = this.add.image(640, 120, 'battleship_q').setOrigin(0,0.5); // left middle 
-        const cruiser1_q = this.add.image(640, 200, 'cruiser_q').setOrigin(0,0.5);
-        const cruiser2_q = this.add.image(640, 280, 'cruiser_q').setOrigin(0,0.5);
-        const destroyer_q = this.add.image(640, 360, 'destroyer_q').setOrigin(0,0.5);
-        
-        // from top to bottom
-        const carrier_h = this.add.image(200, 580, 'carrier_h').setOrigin(0,0);
-		const battleship_h = this.add.image(280, 560, 'battleship_h').setOrigin(0,0);
-		const cruiser1_h = this.add.image(360, 560, 'cruiser_h').setOrigin(0,0);
-		const cruiser2_h = this.add.image(440, 560, 'cruiser_h').setOrigin(0,0);
-		const destroyer_h = this.add.image(520, 560, 'destroyer_h').setOrigin(0,0);
+        this.resetShips(true);
 
-        carrier_q.setInteractive({ draggable:true} );
-        battleship_q.setInteractive({ draggable:true} );
-        cruiser1_q.setInteractive({ draggable:true} );
-        cruiser2_q.setInteractive({ draggable:true} );
-        destroyer_q.setInteractive({ draggable:true} );
-        
-		carrier_h.setInteractive({ draggable:true} );
-		battleship_h.setInteractive({ draggable:true} );
-		cruiser1_h.setInteractive({ draggable:true} );
-		cruiser2_h.setInteractive({ draggable:true} );
-		destroyer_h.setInteractive({ draggable:true} );
-        
+        const resetButton = this.add.text(500,500,'Reset Ships',{fill: '#0f0'}).setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
 
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
 
@@ -156,6 +127,12 @@ export class BattleShip extends Phaser.Scene {
                                 default:
                                     break;
                                 }
+                                availableShips -= 1;
+
+                                if(availableShips == 0){
+                                    resetButton.destroy();
+                                    this.sendShipLocationToServer(A);
+                                }
                             }
                             
                         }
@@ -169,6 +146,65 @@ export class BattleShip extends Phaser.Scene {
 
     update() {
 
+    }
+
+    resetShips(first = false) {
+        if(!first){
+            // delete ships on their current location
+            this.ships.clear(true,true);
+        }
+
+        // create ships to the right of the board and make them draggable
+        // from left to right
+        this.ships.add(this.add.image(640, 40, 'carrier_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(640, 120, 'battleship_q').setOrigin(0,0.5)); // left middle 
+        this.ships.add(this.add.image(640, 200, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(640, 280, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(640, 360, 'destroyer_q').setOrigin(0,0.5));
+        
+        // from top to bottom
+        this.ships.add(this.add.image(200, 580, 'carrier_h').setOrigin(0,0));
+		this.ships.add(this.add.image(280, 560, 'battleship_h').setOrigin(0,0));
+		this.ships.add(this.add.image(360, 560, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(440, 560, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(520, 560, 'destroyer_h').setOrigin(0,0));
+
+        this.ships.children.iterate((ship) =>{
+            ship.setInteractive({ draggable:true });
+        });
+    }
+
+    resetButtonPressed(){
+        this.resetShips();
+    }
+
+    fillPlayerArray(){
+       const A = Array.from({ length:11}, () => Array(11).fill(0));
+
+        for(let i = 0; i < 10; i++){
+            A[i+1][0] = 200 + i*40;
+            for(let a = 0; a < 10; a++){
+                if(i == 0){
+                    A[0][a+1] = 40 + a*40;
+                }
+                this.add.image(220 + i*40, 40 + a*40, 'weiß');
+            }   
+        }
+        return A;
+    }
+
+    sendShipLocationToServer(A){
+        //const socket = io("localhost:3000");
+
+        const data = Array.from({ length:11}, () => Array(11).fill(0));
+        // clean Array
+        for(let i = 0; i < 10; i++) {
+            for(let a = 0; a < 10; a++ ){
+                data[i][a] = A[i+1][a+1];
+            }
+        }
+
+        //socket.emit("PlayerShips", a);
     }
     
 }
