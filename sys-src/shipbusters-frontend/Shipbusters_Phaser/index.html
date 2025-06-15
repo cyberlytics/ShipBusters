@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-    <html lang="en">
+    <html lang="de">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="css/main.css" type="text/css">
         <title>Shipbusters_Phaser</title>
-        <style>
-            /* Reset CSS: Please avoid making changes here unless you know what you're doing :) */
-            *,
-            *::before,
-            *::after {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
-    
-            html, body {
-                width: 100%;
-                height: 100%;
-            }
-    
-            body {
-                line-height: 1;
-                font-family: Arial, sans-serif;
-                background-color: #040218;
-            }
-    
-            ol, ul {
-                list-style: none;
-            }
-    
-            img, video {
-                max-width: 100%;
-                height: auto;
-                display: block;
-            }
-    
-            a {
-                text-decoration: none;
-                color: inherit;
-            }
-        </style>
     </head>
     <body>
-        <div id="game-container"></div>
+        <div class="layout">
+
+            <!-- header -->
+            <header class="header">
+                <h1>
+                    Ship Busters
+                </h1>
+                <!-- status bar -->
+                <div class="statusbar">
+                    Place your ships
+                </div>
+            </header>
+
+            <!-- add elements via dom manipulation to this area -->
+            <section class="gameboards">
+                <div class="board" id="game-container"></div>
+            </section>
+
+            <!-- footer: join a game or let someone else join yours -->
+            <footer class="footer">
+                <p id="create">
+                    Invite a player with code: <button id="createLobby">Create a lobby</button><strong id="lobbyCode"></strong>
+                </p>
+                <div class="join" id="join">
+                    <label for="joinInput">Join a game:</label>
+                    <input type="text" id="joinInput" placeholder="Enter code"/>
+                    <button id="joinLobby">Join lobby</button>
+                </div>
+                <div class="leave">
+                    <button id="leaveLobby">Leave lobby</button>
+                </div>
+            </footer>
+        </div>
+
+        <!-- scripts -->
         <script src="./phaser.js"></script>
         <script type="module" src="./src/main.js"></script>
+        <script type="module" src="./src/lobbyManagement/lobbyManagement.js"></script>
     </body>
-    </html>
+</html>
