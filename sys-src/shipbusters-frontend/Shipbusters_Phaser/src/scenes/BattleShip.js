@@ -1,5 +1,3 @@
-//import { io } from "socket.io-client";
-
 export class BattleShip extends Phaser.Scene {
 
     constructor() {
@@ -23,6 +21,7 @@ export class BattleShip extends Phaser.Scene {
         const availableShipsMAX = 5;
         this.background = this.add.tileSprite(640, 360, 1280, 720, 'background');
         this.ships = this.add.group();
+        this.socket = io("localhost:3000"); //IP fehlt noch
         let availableShips = availableShipsMAX;
 
         let A = this.fillPlayerArray();
@@ -41,6 +40,7 @@ export class BattleShip extends Phaser.Scene {
                 tile.on('pointerdown', () => {
                     console.log(`Tile clicked at grid [${i}, ${a}]`);
                     // Insert the communication to the other player
+                    this.sendHitLocationToServer(i,a);
                     tile.setTint(0xff0000); // set tile to red
                     tile.marked = true;
                 });
@@ -107,7 +107,7 @@ export class BattleShip extends Phaser.Scene {
                     for(let a = 1; a < 11; a++){
                         if(A[0][a] == y){
                             let comb = 0;
-                            let lr = shiptype.includes("_q");
+                            let lr = shiptype.includes('_q');
                             if(lr) comb = i + shipLength - 1;
                             else comb = a + shipLength;
                             if(comb < 11){
@@ -127,6 +127,21 @@ export class BattleShip extends Phaser.Scene {
                                 default:
                                     break;
                                 }
+                                // Delete sisterShip
+                                let shipkey = "";
+                                if(lr){
+                                    shipkey = shiptype.slice(0,-1) + 'h'; 
+                                }
+                                else{
+                                    shipkey = shiptype.slice(0,-1) + 'q'; 
+                                }
+
+                                this.ships.children.iterate((ship) =>{
+                                    if(ship.texture.key == shipkey){
+                                        ship.destroy();
+                                        return false;
+                                    }
+                                });
                                 availableShips -= 1;
 
                                 if(availableShips == 0){
@@ -171,6 +186,7 @@ export class BattleShip extends Phaser.Scene {
 
         this.ships.children.iterate((ship) =>{
             ship.setInteractive({ draggable:true });
+            ship.setDepth(10);
         });
     }
 
@@ -187,15 +203,19 @@ export class BattleShip extends Phaser.Scene {
                 if(i == 0){
                     A[0][a+1] = 40 + a*40;
                 }
-                this.add.image(220 + i*40, 40 + a*40, 'weiß');
+                this.add.image(220 + i*40, 40 + a*40, 'weiß').setDepth(0);
             }   
         }
         return A;
     }
 
-    sendShipLocationToServer(A){
-        //const socket = io("localhost:3000");
+    // Server functions
+    sendHitLocationToServer(x,y){
+        let gameId = 0; //NotKnownYet
+        this.socket.emit("attack", {gameId, x,y});
+    }
 
+    sendShipLocationToServer(A){
         const data = Array.from({ length:11}, () => Array(11).fill(0));
         // clean Array
         for(let i = 0; i < 10; i++) {
@@ -204,7 +224,8 @@ export class BattleShip extends Phaser.Scene {
             }
         }
 
-        //socket.emit("PlayerShips", a);
+        this.socket.emit("submitField", data);
     }
+
     
 }
