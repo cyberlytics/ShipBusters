@@ -3,7 +3,7 @@ import { BattleShip } from './scenes/BattleShip.js';
 
 const config = {
     type: Phaser.AUTO,
-    title: 'Overlord Rising',
+    title: 'ShipBuster',
     description: '',
     parent: 'game-container',
     width: 1280,
