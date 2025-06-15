@@ -1,12 +1,3 @@
-/*
-import 
-{ 
-    createGame,
-    joinGame
-} from "../../../../shipbusters-backend/game/gameManager.js"
-*/
-
-
 document.addEventListener("DOMContentLoaded", () => {
     const lobbyCodeDisplay = document.getElementById("lobbyCode");
     const createLobbyButton = document.getElementById("createLobby");
@@ -16,39 +7,80 @@ document.addEventListener("DOMContentLoaded", () => {
     const createP = document.getElementById("create");
     const joinDiv = document.getElementById("join");
 
-    createLobbyButton.addEventListener("click", () => {
-        // lobbyCode aus Backend
-        //const code = createGame(2);
-        const code ="TEST"
-        console.log(code)
-        // code anzeigen
-        lobbyCodeDisplay.textContent = code;
-        lobbyCodeDisplay.style.visibility = "visible";
+    const socket = io("http://localhost:3000");
 
-        // button soll versteckt werden
-        createLobbyButton.style.visibility = "hidden";
+    // Helper-Funktion: Warte auf ein Socket-Event als Promise
+    function waitForSocketEvent(socket, eventName, timeout = 10000) {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                socket.off(eventName, onEvent);
+                reject(new Error(`Timeout: ${eventName} kam nicht innerhalb ${timeout}ms`));
+            }, timeout);
+
+            function onEvent(data) {
+                clearTimeout(timer);
+                resolve(data);
+            }
+
+            socket.once(eventName, onEvent);
+        });
+    }
+
+    createLobbyButton.addEventListener("click", async () => {
+        try {
+            socket.emit("createGame");
+
+            const { gameId } = await waitForSocketEvent(socket, "gameCreated");
+
+            lobbyCodeDisplay.textContent = gameId;
+            lobbyCodeDisplay.style.visibility = "visible";
+
+            createLobbyButton.style.visibility = "hidden";
+        } catch (err) {
+            console.error("Fehler beim Lobby-Erstellen:", err.message);
+        }
     });
 
-    joinLobbyButton.addEventListener("click", () => {
-        // join lobby
+    joinLobbyButton.addEventListener("click", async () => {
+        try {
+            let lobbyCodeStr = lobbyCodeDisplay.textContent;
+            socket.emit("joinGame", {lobbyCodeStr});
+            console.log(lobbyCodeDisplay.textContent);
 
-        // hide create and join stuff
-        createP.style.visibility = "hidden";
-        joinDiv.style.visibility = "hidden";
-        lobbyCodeDisplay.style.visibility = "hidden";
-        // show leave button
-        leaveLobbyButton.style.visibility="visible";
+            // markiere Events mit Typ
+            const startGamePromise = waitForSocketEvent(socket, "startGame").then(data => ({
+                type: "startGame",
+                data
+            }));
+
+            const errorPromise = waitForSocketEvent(socket, "error").then(data => ({
+                type: "error",
+                data
+            }));
+
+            const result = await Promise.race([startGamePromise, errorPromise]);
+
+            if (result.type === "error") {
+                console.error("Fehler beim Beitreten ", result.data.retvalMessage);
+                return;
+            }
+
+            // Erfolg
+            createP.style.visibility = "hidden";
+            joinDiv.style.visibility = "hidden";
+            lobbyCodeDisplay.style.visibility = "hidden";
+            leaveLobbyButton.style.visibility = "visible";
+
+        } catch (err) {
+            console.error("Fehler beim Joinen:", err.message);
+        }
     });
 
     leaveLobbyButton.addEventListener("click", () => {
-        // leave lobby
-
-        // reset lobbyCode
+        socket.emit("disconnect");
         lobbyCodeDisplay.textContent = "";
         lobbyCodeDisplay.style.visibility = "visible";
-        // reset createLobbyCode
         createLobbyButton.style.visibility = "visible";
-        // change visibilities accordingly
         leaveLobbyButton.style.visibility = "hidden";
         joinDiv.style.visibility = "visible";
         createP.style.visibility = "visible";
