@@ -1,4 +1,3 @@
-import { Start } from './scenes/Start.js';
 import { BattleShip } from './scenes/BattleShip.js';
 
 const config = {
