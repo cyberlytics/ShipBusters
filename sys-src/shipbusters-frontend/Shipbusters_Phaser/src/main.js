@@ -6,7 +6,7 @@ const config = {
     title: 'ShipBuster',
     description: '',
     parent: 'game-container',
-    width: 1280,
+    width: 1240,
     height: 720,
     backgroundColor: '#000000',
     pixelArt: false,

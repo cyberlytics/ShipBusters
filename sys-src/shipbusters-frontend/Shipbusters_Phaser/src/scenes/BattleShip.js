@@ -5,7 +5,7 @@ export class BattleShip extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('background', 'assets/space.png');
+        this.load.image('background', 'assets/background.png');
         this.load.image('weiß', 'assets/weiß.PNG');
         this.load.image('carrier_h', 'assets/carrier_X5_H.png');
         this.load.image('carrier_q', 'assets/carrier_X5_Q.png');
@@ -32,10 +32,10 @@ export class BattleShip extends Phaser.Scene {
             B[i+1][0] = 800 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
-                    B[0][a+1] = 40 + a*40;
+                    B[0][a+1] = 80 + a*40;
                 }
                 // Add possibility to click the tiles 
-                const tile = this.add.image(820 + i*40, 40 + a*40, 'weiß');
+                const tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
                 tile.setInteractive();
                 tile.on('pointerdown', () => {
                     console.log(`Tile clicked at grid [${i}, ${a}]`);
@@ -60,7 +60,24 @@ export class BattleShip extends Phaser.Scene {
 
         this.resetShips(true);
 
-        const resetButton = this.add.text(500,500,'Reset Ships',{fill: '#0f0'}).setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
+        const resetButton = this.add.text(560,520,'Reset Ships',{
+            fontFamily: 'Arial',
+            fontSize: '28px',
+            color: '#ffffff',
+            align: 'center',
+            fixedWidth: 200,
+            fixedHeight: 50,
+            backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5);
+        
+        resetButton.setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
+
+        resetButton.on('pointerover',() =>{
+            resetButton.setBackgroundColor('#8d8d8d');
+        });
+
+        resetButton.on('pointerout',() =>{
+            resetButton.setBackgroundColor('#2d2d2d');
+        });
 
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
 
@@ -171,18 +188,18 @@ export class BattleShip extends Phaser.Scene {
 
         // create ships to the right of the board and make them draggable
         // from left to right
-        this.ships.add(this.add.image(640, 40, 'carrier_q').setOrigin(0,0.5));
-        this.ships.add(this.add.image(640, 120, 'battleship_q').setOrigin(0,0.5)); // left middle 
-        this.ships.add(this.add.image(640, 200, 'cruiser_q').setOrigin(0,0.5));
-        this.ships.add(this.add.image(640, 280, 'cruiser_q').setOrigin(0,0.5));
-        this.ships.add(this.add.image(640, 360, 'destroyer_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 80,  'carrier_q').setOrigin(0,0.5)); // left middle 
+        this.ships.add(this.add.image(480, 160, 'battleship_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 240, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 320, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 400, 'destroyer_q').setOrigin(0,0.5));
         
         // from top to bottom
-        this.ships.add(this.add.image(200, 580, 'carrier_h').setOrigin(0,0));
-		this.ships.add(this.add.image(280, 560, 'battleship_h').setOrigin(0,0));
-		this.ships.add(this.add.image(360, 560, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(440, 560, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(520, 560, 'destroyer_h').setOrigin(0,0));
+        this.ships.add(this.add.image(40,  500, 'carrier_h').setOrigin(0,0));
+		this.ships.add(this.add.image(120,  500, 'battleship_h').setOrigin(0,0));
+		this.ships.add(this.add.image(200, 500, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(280, 500, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(360, 500, 'destroyer_h').setOrigin(0,0));
 
         this.ships.children.iterate((ship) =>{
             ship.setInteractive({ draggable:true });
@@ -198,12 +215,12 @@ export class BattleShip extends Phaser.Scene {
        const A = Array.from({ length:11}, () => Array(11).fill(0));
 
         for(let i = 0; i < 10; i++){
-            A[i+1][0] = 200 + i*40;
+            A[i+1][0] = 80 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
                     A[0][a+1] = 40 + a*40;
                 }
-                this.add.image(220 + i*40, 40 + a*40, 'weiß').setDepth(0);
+                this.add.image(60 + i*40, 80 + a*40, 'weiß').setDepth(0);
             }   
         }
         return A;
