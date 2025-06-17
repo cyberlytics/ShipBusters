@@ -1,8 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
     const lobbyCodeDisplay = document.getElementById("lobbyCode");
+    const errorMsgDisplay = document.getElementById("errorMsg");
     const createLobbyButton = document.getElementById("createLobby");
     const joinLobbyButton = document.getElementById("joinLobby");
     const leaveLobbyButton = document.getElementById("leaveLobby");
+
+    const lobbyCodeUserInput = document.getElementById("joinInput");
 
     const createP = document.getElementById("create");
     const joinDiv = document.getElementById("join");
@@ -28,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createLobbyButton.addEventListener("click", async () => {
         try {
+            errorMsgDisplay.visibility = "hidden";
             socket.emit("createGame");
 
             const { gameId } = await waitForSocketEvent(socket, "gameCreated");
@@ -37,14 +41,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
             createLobbyButton.style.visibility = "hidden";
         } catch (err) {
-            console.error("Fehler beim Lobby-Erstellen:", err.message);
+            let errMsg = "Fehler beim Lobby-Erstellen: " + err.message;
+            errorMsgDisplay.textContent = errMsg;
+            errorMsgDisplay.visibility = "visible";
+            console.error(errMsg);
         }
     });
 
     joinLobbyButton.addEventListener("click", async () => {
         try {
-            let lobbyCodeStr = lobbyCodeDisplay.textContent;
-            socket.emit("joinGame", {lobbyCodeStr});
+            errorMsgDisplay.visibility = "hidden";
+
+            let lobbyCodeStr = lobbyCodeUserInput.value;
+            console.log(lobbyCodeStr);
+            socket.emit("joinGame", { gameId: lobbyCodeStr });
             console.log(lobbyCodeDisplay.textContent);
 
             // markiere Events mit Typ
@@ -61,18 +71,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const result = await Promise.race([startGamePromise, errorPromise]);
 
             if (result.type === "error") {
-                console.error("Fehler beim Beitreten ", result.data.retvalMessage);
+                let errMsg = "Fehler beim Beitreten: " + result.data.message;
+                errorMsgDisplay.textContent = errMsg;
+                errorMsgDisplay.visibility = "visible";
+                console.error(errMsg);
                 return;
             }
-
             // Erfolg
+            // reset lobbyCodeStr
+            lobbyCodeStr = ""
             createP.style.visibility = "hidden";
             joinDiv.style.visibility = "hidden";
             lobbyCodeDisplay.style.visibility = "hidden";
             leaveLobbyButton.style.visibility = "visible";
 
         } catch (err) {
-            console.error("Fehler beim Joinen:", err.message);
+            let errMsg = "Fehler beim Joinen: " + err.message;
+            errorMsgDisplay.textContent = errMsg;
+            errorMsgDisplay.visibility = "visible";
+            console.error(errMsg);
         }
     });
 

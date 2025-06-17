@@ -87,6 +87,13 @@ body {
   visibility: hidden;
 }
 
+#errorMsg{
+  color:red;
+  font-size: 1rem;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
 /* Responsive Verhalten */
 @media (max-width: 768px) {
   .gameboards {
