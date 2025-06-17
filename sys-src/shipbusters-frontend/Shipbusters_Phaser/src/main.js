@@ -1,0 +1,22 @@
+import { BattleShip } from './scenes/BattleShip.js';
+
+const config = {
+    type: Phaser.AUTO,
+    title: 'ShipBuster',
+    description: '',
+    parent: 'game-container',
+    width: 1240,
+    height: 720,
+    backgroundColor: '#000000',
+    pixelArt: false,
+    scene: [
+        BattleShip
+    ],
+    scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+}
+
+new Phaser.Game(config);
+            

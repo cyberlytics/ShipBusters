@@ -1,0 +1,248 @@
+export class BattleShip extends Phaser.Scene {
+
+    constructor() {
+        super('BattleShip');
+    }
+
+    preload() {
+        this.load.image('background', 'assets/background.png');
+        this.load.image('weiß', 'assets/weiß.PNG');
+        this.load.image('carrier_h', 'assets/carrier_X5_H.png');
+        this.load.image('carrier_q', 'assets/carrier_X5_Q.png');
+        this.load.image('battleship_q', 'assets/battleship_X4_Q.png');
+        this.load.image('battleship_h', 'assets/battleship_X4_H.png');
+        this.load.image('cruiser_q', 'assets/cruiser_X3_Q.png');
+        this.load.image('cruiser_h', 'assets/cruiser_X3_H.png');
+        this.load.image('destroyer_q', 'assets/destroyer_X2_Q.png');
+        this.load.image('destroyer_h', 'assets/destroyer_X2_H.png');
+    }
+
+    create() {
+        const availableShipsMAX = 5;
+        this.background = this.add.tileSprite(640, 360, 1280, 720, 'background');
+        this.ships = this.add.group();
+        this.socket = io("localhost:3000"); //IP fehlt noch
+        let availableShips = availableShipsMAX;
+
+        let A = this.fillPlayerArray();
+
+        const B = Array.from({ length:11}, () => Array(11).fill(0));
+
+        for(let i = 0; i < 10; i++){
+            B[i+1][0] = 800 + i*40;
+            for(let a = 0; a < 10; a++){
+                if(i == 0){
+                    B[0][a+1] = 80 + a*40;
+                }
+                // Add possibility to click the tiles 
+                const tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
+                tile.setInteractive();
+                tile.on('pointerdown', () => {
+                    console.log(`Tile clicked at grid [${i}, ${a}]`);
+                    // Insert the communication to the other player
+                    this.sendHitLocationToServer(i,a);
+                    tile.setTint(0xff0000); // set tile to red
+                    tile.marked = true;
+                });
+
+                tile.on('pointerover', () => {
+                if(!tile.marked){
+                tile.setTint(0xaaaaaa); // grey on hover
+                }
+                });
+                tile.on('pointerout', () => {
+                if(!tile.marked){
+                    tile.clearTint(); // reset color
+                }
+                });
+            }   
+        }
+
+        this.resetShips(true);
+
+        const resetButton = this.add.text(560,520,'Reset Ships',{
+            fontFamily: 'Arial',
+            fontSize: '28px',
+            color: '#ffffff',
+            align: 'center',
+            fixedWidth: 200,
+            fixedHeight: 50,
+            backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5);
+        
+        resetButton.setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
+
+        resetButton.on('pointerover',() =>{
+            resetButton.setBackgroundColor('#8d8d8d');
+        });
+
+        resetButton.on('pointerout',() =>{
+            resetButton.setBackgroundColor('#2d2d2d');
+        });
+
+        this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
+
+            //  This will snap our drag to a 40x40 grid
+
+            dragX = Phaser.Math.Snap.To(dragX, 40);
+            dragY = Phaser.Math.Snap.To(dragY, 40);
+
+            gameObject.setPosition(dragX, dragY);
+
+        });
+
+        this.input.on('dragend', (pointer, gameObject) => {
+
+            const x = gameObject.x;
+            const y = gameObject.y;
+            console.log(x);
+            console.log(y);
+            const shiptype = gameObject.texture.key;
+            let shipLength = 0;
+            switch(shiptype){
+                case 'carrier_q':
+                case 'carrier_h':
+                    shipLength = 5;
+                    break;
+                case 'battleship_q':
+                case 'battleship_h':
+                    shipLength = 4;
+                    break;
+                case 'cruiser_q':
+                case 'cruiser_h':
+                    shipLength = 3;
+                    break;
+                case 'destroyer_q':
+                case 'destroyer_h':
+                    shipLength = 2;
+                    break;
+                default:
+                    break;
+            }
+
+            for(let i = 1; i < 11; i++){
+                if(A[i][0] == x){
+                    for(let a = 1; a < 11; a++){
+                        if(A[0][a] == y){
+                            let comb = 0;
+                            let lr = shiptype.includes('_q');
+                            if(lr) comb = i + shipLength - 1;
+                            else comb = a + shipLength;
+                            if(comb < 11){
+                                switch(lr){
+                                case true:
+                                    gameObject.disableInteractive();
+                                    for(let j = 0; j < shipLength; j++){
+                                        A[i+j][a] = 1; //belegt
+                                    }
+                                    break;
+                                case false:
+                                    gameObject.disableInteractive();
+                                    for(let j = 0; j < shipLength; j++){
+                                        A[i][a+j] = 1; //belegt
+                                    }
+                                    break;
+                                default:
+                                    break;
+                                }
+                                // Delete sisterShip
+                                let shipkey = "";
+                                if(lr){
+                                    shipkey = shiptype.slice(0,-1) + 'h'; 
+                                }
+                                else{
+                                    shipkey = shiptype.slice(0,-1) + 'q'; 
+                                }
+
+                                this.ships.children.iterate((ship) =>{
+                                    if(ship.texture.key == shipkey){
+                                        ship.destroy();
+                                        return false;
+                                    }
+                                });
+                                availableShips -= 1;
+
+                                if(availableShips == 0){
+                                    resetButton.destroy();
+                                    this.sendShipLocationToServer(A);
+                                }
+                            }
+                            
+                        }
+                    } 
+                }
+                 
+            }
+
+        });
+    }
+
+    update() {
+
+    }
+
+    resetShips(first = false) {
+        if(!first){
+            // delete ships on their current location
+            this.ships.clear(true,true);
+        }
+
+        // create ships to the right of the board and make them draggable
+        // from left to right
+        this.ships.add(this.add.image(480, 80,  'carrier_q').setOrigin(0,0.5)); // left middle 
+        this.ships.add(this.add.image(480, 160, 'battleship_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 240, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 320, 'cruiser_q').setOrigin(0,0.5));
+        this.ships.add(this.add.image(480, 400, 'destroyer_q').setOrigin(0,0.5));
+        
+        // from top to bottom
+        this.ships.add(this.add.image(40,  500, 'carrier_h').setOrigin(0,0));
+		this.ships.add(this.add.image(120,  500, 'battleship_h').setOrigin(0,0));
+		this.ships.add(this.add.image(200, 500, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(280, 500, 'cruiser_h').setOrigin(0,0));
+		this.ships.add(this.add.image(360, 500, 'destroyer_h').setOrigin(0,0));
+
+        this.ships.children.iterate((ship) =>{
+            ship.setInteractive({ draggable:true });
+            ship.setDepth(10);
+        });
+    }
+
+    resetButtonPressed(){
+        this.resetShips();
+    }
+
+    fillPlayerArray(){
+       const A = Array.from({ length:11}, () => Array(11).fill(0));
+
+        for(let i = 0; i < 10; i++){
+            A[i+1][0] = 80 + i*40;
+            for(let a = 0; a < 10; a++){
+                if(i == 0){
+                    A[0][a+1] = 40 + a*40;
+                }
+                this.add.image(60 + i*40, 80 + a*40, 'weiß').setDepth(0);
+            }   
+        }
+        return A;
+    }
+
+    // Server functions
+    sendHitLocationToServer(x,y){
+        let gameId = 0; //NotKnownYet
+        this.socket.emit("attack", {gameId, x,y});
+    }
+
+    sendShipLocationToServer(A){
+        const data = Array.from({ length:11}, () => Array(11).fill(0));
+        // clean Array
+        for(let i = 0; i < 10; i++) {
+            for(let a = 0; a < 10; a++ ){
+                data[i][a] = A[i+1][a+1];
+            }
+        }
+
+        this.socket.emit("submitField", data);
+    }
+
+    
+}

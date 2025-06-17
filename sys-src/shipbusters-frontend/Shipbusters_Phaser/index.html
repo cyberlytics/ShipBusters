@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+    <html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="css/main.css" type="text/css">
+        <title>Shipbusters_Phaser</title>
+        <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    </head>
+    <body>
+        <div class="layout">
+
+            <!-- header -->
+            <header class="header">
+                <h1>
+                    Ship Busters
+                </h1>
+                <!-- status bar -->
+                <div class="statusbar">
+                    Place your ships
+                </div>
+            </header>
+
+            <!-- add elements via dom manipulation to this area -->
+            <section class="gameboards">
+                <div class="board" id="game-container"></div>
+            </section>
+
+            <!-- footer: join a game or let someone else join yours -->
+            <footer class="footer">
+                <p id="create">
+                    Invite a player with code: <button id="createLobby">Create a lobby</button><strong id="lobbyCode"></strong>
+                </p>
+                <div class="join" id="join">
+                    <label for="joinInput">Join a game:</label>
+                    <input type="text" id="joinInput" placeholder="Enter code"/>
+                    <button id="joinLobby">Join lobby</button>
+                    <p id="errorMsg"></p>
+                </div>
+                <div class="leave">
+                    <button id="leaveLobby">Leave lobby</button>
+                </div>
+                <div hidden>
+                    <p id="gameId"></p>
+                </div>
+            </footer>
+        </div>
+
+        <!-- scripts -->
+        <script src="./phaser.js"></script>
+        <script type="module" src="./src/main.js"></script>
+        <script type="module" src="./src/lobbyManagement/lobbyManagement.js"></script>
+    </body>
+</html>
