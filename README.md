@@ -5,10 +5,13 @@ Vorraussetzungen:
     Package manager (recommended: npm)
 
 Setup test:
-    jest:
-        npm install --save-dev jest
+    npm install --save-dev jest
 
-    in order to execute, cd into directory where tests and code to test is stored, write npm test into the cmd
+    
+
+    execute tests:
+        cd into directory where tests and code to test is stored
+        write "npm test" into the cmd
 
 Setup Backend:
     cd sys-src/shipbusters-backend
