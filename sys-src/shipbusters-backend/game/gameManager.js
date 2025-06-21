@@ -18,55 +18,74 @@ function createGame(socketId) {
     fields: {},
     readyPlayers: new Set()
   });
+  console.log(`Spiel ${gameId} erstellt von Spieler ${socketId}`);
   return { gameId };
 }
 
 function joinGame(gameId, socketId) {
   const game = games.get(gameId);
-  if (!game) return { success: false, message: "Spiel nicht gefunden." };
-  if (game.players.length >= 2) return { success: false, message: "Spiel ist voll." };
-  if (game.players.includes(socketId)) return { success: false, message: "Spieler bereits im Spiel." };
+  if (!game) {
+    console.log(`Spieler ${socketId} konnte das Spiel ${gameId} nicht finden`);
+    return { success: false, message: "Spiel nicht gefunden." };
+  }
+  if (game.players.length >= 2) {
+    console.log(`Spiel ${gameId} ist voll. Spieler ${socketId} kann nicht beitreten.`);
+    return { success: false, message: "Spiel ist voll." };
+  }
+  if (game.players.includes(socketId)) {
+    console.log(`SPieler ${socketId} ist bereits in Spiel ${gameId}`);
+    return { success: false, message: "Spieler bereits im Spiel." };
+  }
 
   game.players.push(socketId);
   game.status = "playing";
+  console.log(`Spieler ${socketId} ist Spiel ${gameId} beigetreten. Spieler: ${game.players.join(", ")}`);
   return { success: true, gameState: game };
 }
 
 function removePlayerFromGame(socketId) {
   for (const [gameId, game] of games) {
     if (game.players.includes(socketId)) {
-
       game.players = game.players.filter(id => id !== socketId);
+      console.log(`Spieler ${socketId} aus Spiel ${gameId} entfernt`);
 
       if (game.players.length === 0) {
         games.delete(gameId);
-        console.log(`Lobby ${gameId} gelöscht (leer)`);
+        console.log(`Spiel ${gameId} gelöscht (keine Spieler mehr)`);
       }
 
       return gameId;
     }
   }
+  console.log(`Spieler ${socketId} war in keinem Spiel`);
   return null;
 }
 
 function getGame(gameId) {
-  return games.get(gameId);
+  const game = games.get(gameId);
+  console.log(`Spielzustand für ${gameId} abgefragt`);
+  return game;
 }
 
 function submitField(gameId, socketId, field) {
   const game = games.get(gameId);
-  if (!game) return { success: false, message: "Spiel nicht gefunden." };
+  if (!game) {
+    console.log(`Kein Spiel mit ID ${gameId} gefunden für Spieler ${socketId}`);
+    return { success: false, message: "Spiel nicht gefunden." };
+  }
 
   game.fields = game.fields || {};
   game.ready = game.ready || new Set();
 
   game.fields[socketId] = field;
   game.ready.add(socketId);
+  console.log(`Spieler ${socketId} hat sein Feld eingereicht in Spiel ${gameId}`);
 
   const allReady = game.ready.size === 2;
   if (allReady && !game.turn) {
     const [p1, p2] = game.players;
     game.turn = Math.random() < 0.5 ? p1 : p2;
+    console.log(`Beide Spieler bereit. ${game.turn} beginnt das Spiel.`);
   }
 
   return {
@@ -79,28 +98,38 @@ function submitField(gameId, socketId, field) {
 
 function attack(gameId, socketId, x, y) {
   const game = games.get(gameId);
-  if (!game) return { success: false, message: "Spiel nicht gefunden." };
+  if (!game) {
+    console.log(`Spiel ${gameId} nicht gefunden (Spieler ${socketId})`);
+    return { success: false, message: "Spiel nicht gefunden." };
+  }
 
   if (game.turn !== socketId) {
+    console.log(`Nicht der Zug von ${socketId} in Spiel ${gameId}`);
     return { success: false, message: "Nicht dein Zug!" };
   }
 
   const opponentId = game.players.find(p => p !== socketId);
   const opponentField = game.fields?.[opponentId];
-  if (!opponentField) return { success: false, message: "Gegner-Feld fehlt." };
+  if (!opponentField) {
+    console.log(`Gegnerfeld nicht gefunden für Spieler ${opponentId} in Spiel ${gameId}`);
+    return { success: false, message: "Gegner-Feld fehlt." };
+  }
 
   const cell = opponentField[y]?.[x];
   if (cell === "X" || cell === "O") {
+    console.log(`Feld [${x}, ${y}] wurde bereits angegriffen im Spiel ${gameId}`);
     return { success: false, message: "Dieses Feld wurde bereits angegriffen." };
   }
 
   const hit = cell === 1;
   opponentField[y][x] = hit ? "X" : "O";
+  console.log(`Spieler ${socketId} greift Feld [${x}, ${y}] an – Treffer: ${hit}`);
 
   const remainingShips = opponentField.flat().filter(cell => cell === 1).length;
   const gameOver = remainingShips === 0;
 
   if (gameOver) {
+    console.log(`Spiel ${gameId} ist vorbei. Gewinner: ${socketId}`);
     return {
       success: true,
       x, y, hit,
@@ -109,6 +138,7 @@ function attack(gameId, socketId, x, y) {
     };
   } else {
     game.turn = opponentId;
+    console.log(`Nächster Zug: ${opponentId} in Spiel ${gameId}`);
     return {
       success: true,
       x, y, hit,
