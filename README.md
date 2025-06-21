@@ -9,9 +9,9 @@ Setup test:
 
     
 
-    execute tests:
-        cd into directory where tests and code to test is stored
-        write "npm test" into the cmd
+Execute tests:
+    cd into directory where tests and code to test is stored
+    write "npm test" into the cmd
 
 Setup Backend:
     cd sys-src/shipbusters-backend
