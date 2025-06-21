@@ -36,7 +36,7 @@ export class BattleShip extends Phaser.Scene {
                 }
                 // Add possibility to click the tiles 
                 let tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
-                tile.setInteractive();
+                
                 tile.on('pointerdown', () => {
                     //console.log(`Tile clicked at grid [${i}, ${a}]`);
                     // Insert the communication to the other player
@@ -67,8 +67,8 @@ export class BattleShip extends Phaser.Scene {
             fontSize: '28px',
             color: '#ffffff',
             align: 'center',
-            fixedWidth: 200,
-            fixedHeight: 50,
+            //fixedWidth: 200,
+            //fixedHeight: 50,
             backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5);
         
         resetButton.setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
@@ -125,48 +125,65 @@ export class BattleShip extends Phaser.Scene {
                 if(A[i][0] == x){
                     for(let a = 1; a < 11; a++){
                         if(A[0][a] == y){
+                            let occu = false;
                             let comb = 0;
                             let lr = shiptype.includes('_q');
-                            if(lr) comb = i + shipLength - 1;
+                            if(lr) comb = i + shipLength -1 ;
                             else comb = a + shipLength;
                             if(comb < 11){
                                 switch(lr){
                                 case true:
-                                    gameObject.disableInteractive();
                                     for(let j = 0; j < shipLength; j++){
+                                        if(A[i+j][a] == 1) {
+                                            occu = true;
+                                            break;
+                                        }
                                         A[i+j][a] = 1; //belegt
                                     }
                                     break;
                                 case false:
-                                    gameObject.disableInteractive();
                                     for(let j = 0; j < shipLength; j++){
+                                        if(A[i][a+j] == 1) {
+                                            occu = true;
+                                            break;
+                                        }
                                         A[i][a+j] = 1; //belegt
                                     }
                                     break;
                                 default:
                                     break;
                                 }
+                                gameObject.disableInteractive({ draggable:false });
                                 // Delete sisterShip
-                                let shipkey = "";
-                                if(lr){
-                                    shipkey = shiptype.slice(0,-1) + 'h'; 
+                                if(!occu){
+                                    let shipkey = "";
+                                    if(lr){
+                                        shipkey = shiptype.slice(0,-1) + 'h'; 
+                                    }
+                                    else{
+                                        shipkey = shiptype.slice(0,-1) + 'q'; 
+                                    }
+
+                                    this.ships.children.iterate((ship) =>{
+                                        if(ship.texture.key == shipkey && ship.input.enabled){
+                                            ship.destroy();
+                                            return false;
+                                        }
+                                    });
+                                    availableShips -= 1;
+
+                                    if(availableShips == 0){
+                                        this.sendShipLocationToServer(A);
+                                        resetButton.disableInteractive();
+                                        resetButton.setText("Waiting for other Player");
+                                    }
                                 }
                                 else{
-                                    shipkey = shiptype.slice(0,-1) + 'q'; 
+                                    A = this.fillPlayerArray();
+                                    this.resetShips();
+                                    availableShips = availableShipsMAX;
                                 }
-
-                                this.ships.children.iterate((ship) =>{
-                                    if(ship.texture.key == shipkey){
-                                        ship.destroy();
-                                        return false;
-                                    }
-                                });
-                                availableShips -= 1;
-
-                                if(availableShips == 0){
-                                    resetButton.destroy();
-                                    this.sendShipLocationToServer(A);
-                                }
+                                
                             }
                             
                         }
@@ -192,6 +209,8 @@ export class BattleShip extends Phaser.Scene {
                 if(hit){
                     this.enemyArray[x+1][y+1].setTint(0xffffff);
                 }
+                this.swapTurn(false);
+                resetButton.setText("Enemy Turn");
             }    
 
             if(this.socket.id == nextTurn){
@@ -204,6 +223,19 @@ export class BattleShip extends Phaser.Scene {
                 else{
                     tile.setTint(0xaaaaaa);
                 }
+                this.swapTurn(true);
+                resetButton.setText("Your Turn");
+            }
+        });
+
+        this.socket.on("matchReady", ({message, firstPlayer, secondPlayer, currentTurn}) => {
+            if(this.socket.id == currentTurn){
+                this.swapTurn(true);
+                resetButton.setText("Your Turn");
+            }
+            else{
+                this.swapTurn(false);
+                resetButton.setText("Enemy Turn");
             }
         });
     }
@@ -228,7 +260,7 @@ export class BattleShip extends Phaser.Scene {
         
         // from top to bottom
         this.ships.add(this.add.image(40,  500, 'carrier_h').setOrigin(0,0));
-		this.ships.add(this.add.image(120,  500, 'battleship_h').setOrigin(0,0));
+		this.ships.add(this.add.image(120, 500, 'battleship_h').setOrigin(0,0));
 		this.ships.add(this.add.image(200, 500, 'cruiser_h').setOrigin(0,0));
 		this.ships.add(this.add.image(280, 500, 'cruiser_h').setOrigin(0,0));
 		this.ships.add(this.add.image(360, 500, 'destroyer_h').setOrigin(0,0));
@@ -274,6 +306,21 @@ export class BattleShip extends Phaser.Scene {
         }
 
         this.socket.emit("submitField", data);
+    }
+
+    swapTurn(current){
+        for(let i = 0; i < 10; i++){
+            for(let a = 0; a < 10; a++){
+                // Make tiles clickable
+                let tile = this.enemyArray[i][a];
+                if(current){
+                    tile.setInteractive();
+                }
+                else{
+                    tile.disableInteractive();
+                }
+            }   
+        }        
     }
 
     gameOverPopUp(iWon){
