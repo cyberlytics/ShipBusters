@@ -111,7 +111,7 @@ describe("attack", () => {
     const attacker = game.turn;
     const opponent = game.players.find(p => p !== attacker);
 
-    game.fields[opponent] = Array(5).fill(null).map(() => Array(5).fill(0));
+    game.fields[opponent] = Array(10).fill(null).map(() => Array(10).fill(0));
     game.fields[opponent][2][2] = 1;
 
     const result = attack(gameId, attacker, 2, 2);
