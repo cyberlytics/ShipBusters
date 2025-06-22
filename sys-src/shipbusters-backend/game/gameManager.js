@@ -1,5 +1,6 @@
 const games = new Map();
 
+// Funktion um eine ID zu generieren
 function generateShortId(length = 6) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let id = '';
@@ -9,6 +10,7 @@ function generateShortId(length = 6) {
   return id;
 }
 
+// Funktion um eine Lobby zu erstellen
 function createGame(socketId) {
   const gameId = generateShortId();
   games.set(gameId, {
@@ -22,6 +24,7 @@ function createGame(socketId) {
   return { gameId };
 }
 
+// Funktion um einer Lobby beizutreten
 function joinGame(gameId, socketId) {
   const game = games.get(gameId);
   if (!game) {
@@ -43,6 +46,7 @@ function joinGame(gameId, socketId) {
   return { success: true, gameState: game };
 }
 
+// Funktion um Spieler aus der Lobby zu entfernen (disconnect) & leere Lobby zu löschen
 function removePlayerFromGame(socketId) {
   for (const [gameId, game] of games) {
     if (game.players.includes(socketId)) {
@@ -61,12 +65,14 @@ function removePlayerFromGame(socketId) {
   return null;
 }
 
+// Funktion zum aktuellen Spielzustand
 function getGame(gameId) {
   const game = games.get(gameId);
   console.log(`Spielzustand für ${gameId} abgefragt`);
   return game;
 }
 
+// Funktion zum Spielfeld übermitteln
 function submitField(gameId, socketId, field) {
   const game = games.get(gameId);
   if (!game) {
@@ -96,6 +102,7 @@ function submitField(gameId, socketId, field) {
   };
 }
 
+// Funktion für einen Angriff
 function attack(gameId, socketId, x, y) {
   const game = games.get(gameId);
   if (!game) {

@@ -1,9 +1,11 @@
+//Importiert Funktionen zur Spiellobby aus dem gameManager
 const { createGame, joinGame, removePlayerFromGame } = require("../game/gameManager");
 
 function lobbySocket(io) {
   io.on("connection", (socket) => {
     console.log("gSpieler verbunden:", socket.id);
 
+    // Event zum Lobby erstellen
     socket.on("createGame", () => {
       const { gameId } = createGame(socket.id);
       socket.join(gameId);
@@ -11,6 +13,7 @@ function lobbySocket(io) {
       console.log(`Neue Lobby erstellt: ${gameId}`);
     });
 
+    // Event um zur Lobby beizutreten
     socket.on("joinGame", ({ gameId }) => {
       const result = joinGame(gameId, socket.id);
       if (result.success) {
@@ -23,6 +26,7 @@ function lobbySocket(io) {
       }
     });
 
+    // Event wenn ein Spieler die Verbindung trennt
     socket.on("disconnect", () => {
       const gameId = removePlayerFromGame(socket.id);
       if (gameId) {

@@ -1,7 +1,10 @@
+// Importiere die Spiellogik aus dem gameManager
 const { submitField, attack } = require("../game/gameManager");
 
 function gameSocket(io) {
     io.on("connection", (socket) => {
+
+        // Event zum Spielfield übermitteln
         socket.on("submitField", ({ gameId, field }) => {
             const result = submitField(gameId, socket.id, field);
 
@@ -24,6 +27,7 @@ function gameSocket(io) {
             }
         });
 
+        // Event für einen Angriff
         socket.on("attack", ({ gameId, x, y }) => {
             const result = attack(gameId, socket.id, x, y);
 
