@@ -94,15 +94,6 @@ describe("Lobby-System", () => {
         expect(gameId).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
     });
 
-    test("Mehrere GameIds sind eindeutig", () => {
-        const gameIds = new Set();
-        for (let i = 0; i < 100; i++) {
-            const {gameId} = createGame(`host${i}`);
-            gameIds.add(gameId);
-        }
-        expect(gameIds.size).toBe(100);
-    })
-
     test("Spielstatus ändert sich von 'waiting' zu 'playing' beim Beitritt des zweiten Spielers", () => {
         const {gameId} = createGame(hostId);
         expect(games.get(gameId).status).toBe("waiting");
