@@ -94,7 +94,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     leaveLobbyButton.addEventListener("click", () => {
-        socket.emit("disconnect");
+        // falsch
+        //socket.emit("disconnect");
+        // richtig:
+        socket.disconnect();
         lobbyCodeDisplay.textContent = "";
         lobbyCodeDisplay.style.visibility = "visible";
         createLobbyButton.style.visibility = "visible";
