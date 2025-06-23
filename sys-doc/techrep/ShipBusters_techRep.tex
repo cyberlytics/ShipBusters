@@ -119,7 +119,7 @@
 	\maketitle
 	
 	\begin{abstract}
-		ShipBusters ist eine Phaser3-basierte Webanwendung, die es Nutzern ermöglicht, gezielt gegen andere Nutzer eine Partie Schiffe versenken zu bestreiten. Um das zu erreichen wird neben dem Phaser3-Frontend auf ein end aus Node.js, Express gesetzt. Dabei wird eine Kommunikation zwischen Front- und Backend durch Socket.IO ermöglicht.
+		ShipBusters ist eine Phaser3-basierte Webanwendung, die es Nutzern ermöglicht, gezielt gegen andere Nutzer eine Partie Schiffe versenken zu bestreiten. Um das zu erreichen wird neben dem Phaser3-Frontend auf ein Backend aus Node.js, Express gesetzt. Dabei wird eine Kommunikation zwischen Front- und Backend durch Socket.IO ermöglicht.
 	\end{abstract}
 	
 	% A list of IEEE Computer Society appoved keywords can be obtained at
@@ -130,8 +130,10 @@
 	\end{IEEEkeywords}
 	
 	\section{ Einleitung }
-	ShipBusters ist eine Web-Anwendung, welche es Nutzern ermöglicht in einem Spieler gegen Spieler Format gegeneinander Schiffe versenken zu spielen. 
-	Hierbei steht im Vordergrund das komplette Spiel übersichtlich in einer einzigen Webpage zu realisieren um eben die Nutzer schnell und unkompliziert zu verbinden. 
+	ShipBusters ist eine Web-Anwendung, welche es Nutzern ermöglicht, in einem Spieler gegen Spieler Format gegeneinander das allbekannte Spiel Schiffe versenken zu spielen.
+    In diesem Spiel gibt es verschiedene Arten von Schiffen, welche sich in der länge unterscheiden. Beide Spieler plazieren die gleiche Anzahl an Schiffen in ihrem eigenen Feld und das Spiel beginnt. Durch gezieltes raten der gegnerischen Schiffe auf dessen Feld werden nach und nach alle Schiffe versenkt. Der erste, der keine Schiffe mehr über Wasser hat, hat verloren. 
+	Hierbei steht im Vordergrund, das komplette Spiel übersichtlich in einer einzigen Webpage zu realisieren, um eben die Nutzer schnell und unkompliziert miteinander zu verbinden.
+    
 	
 	\begin{comment}
 		The title of your paper should not exceed two lines \faWarning{}. In exceptional cases, three lines might be allowed. A four-line-title is absolutely forbidden (hint: use the longer form in the abstract).
@@ -142,7 +144,7 @@
 	\end{comment}
 	
 	\section{Ähnliche Arbeiten}
-	Das Spiel Schiffe versenken wurde bereits des öfteren in Projekten,die im Rahmen des CyberLytics-Labs zustande kamen, umgesetzt. Worauf sich diese Implementationen fokussieren und was Sie von ShipBusters unterscheidet wird im folgenden kurz erläutert:\\
+	Das Spiel Schiffe versenken wurde bereits des öfteren in Projekten, die im Rahmen des CyberLytics-Labs zustande kamen, umgesetzt. Worauf sich diese Implementationen fokussieren und was Sie von ShipBusters unterscheidet wird im folgenden kurz erläutert:\\
 	Der technische Report Nautical Nonsense \cite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense} setzt im Frontend ebenfalls auf Phaser3, allerdings unterscheidet sich die Kodierung und Speicherung des Spielfeld. Bei der Architektur des Backends gibt es keine Überschneidungen.\\
 	Anders schaut es bei Torpedo Tactics \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics} aus. Hier sind die Software-Module Express.js und socket.IO in beiden Backendarchitekturen zu finden. In beiden Fällen wird damit die Kommunikation zwischen Front- und Backend realisiert. Darüber hinaus sind keine weiteren Gemeinsamkeiten in den beiden Architekturen zu finden. 
 	\section{Architekturziele} % \textbar{} \textquote{Architekturziele}}
@@ -238,7 +240,7 @@ Socket-Events: Socket-Events sind Nachrichten, die über eine WebSocket-Verbindu
 \end{itemize}
 \begin{figure}[htbp]
 \centering
-\includegraphics[height=0.7\textheight]{Sequenzdiagramm_Kommunikation.png}
+\includegraphics[width=0.5\textwidth, height=0.9\textheight, keepaspectratio]{Sequenzdiagramm_Kommunikation.png}
 \caption{Sequenzdiagramm der Socket.IO-Kommunikation zwischen Spielern und Server während einer Spielsitzung}
 \label{fig:socket-communication}
 \end{figure}
@@ -268,6 +270,8 @@ Im Laufe der Entwicklung von ShipBusters haben wir Erkenntnisse gesammelt, die w
 
 \begin{itemize}
 \item Gute Konsolenausgaben (Logs) waren entscheidend für die Entwicklung im Backend, da sie halfen, serverseitige Abläufe besser nachvollziehen und Fehlerquellen schneller identifizieren zu können.
+\item Auch im Frontend erwiesen sich Konsolenausgaben als hilfreiches Tool, um fehlerhafte Elemente schneller zu identifizieren und neue Elemente richtig einzubinden
+\item Das angewandte Pair Programming führte zu einer verbesserten Effizienz und Zeitoptimierung in der Entwicklung, da einerseits Erfahrungen und neue Erkenntnisse direkt geteilt, aber auch Probleme in Echtzeit besprochen und gelöst werden konnten.
 \end{itemize}
 
 
