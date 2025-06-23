@@ -119,7 +119,7 @@
 	\maketitle
 	
 	\begin{abstract}
-		ShipBusters ist eine Phaser3-basierte Webanwendung, die es Nutzern ermöglicht, gezielt gegen andere Nutzer eine Partie Schiffe versenken zu bestreiten. Um das zu erreichen wird neben dem Phaser3-Frontend auf ein Backend aus Node.js, Express gesetzt. Dabei wird eine Kommunikation zwischen Front- und Backend durch Socket.IO ermöglicht.
+		ShipBusters ist eine Phaser3-basierte Web\-anwendung, die es Nutzern ermöglicht, gezielt gegen andere Nutzer eine Partie Schiffe versenken zu bestreiten. Um das zu erreichen wird neben dem Phaser3-Frontend auf ein Backend aus Node.js und Express gesetzt. Dabei wird eine Kommunikation zwischen Front- und Backend durch Socket.IO ermöglicht.
 	\end{abstract}
 	
 	% A list of IEEE Computer Society appoved keywords can be obtained at
@@ -131,7 +131,7 @@
 	
 	\section{ Einleitung }
 	ShipBusters ist eine Web-Anwendung, welche es Nutzern ermöglicht, in einem Spieler gegen Spieler Format gegeneinander das allbekannte Spiel Schiffe versenken zu spielen.
-    In diesem Spiel gibt es verschiedene Arten von Schiffen, welche sich in der länge unterscheiden. Beide Spieler plazieren die gleiche Anzahl an Schiffen in ihrem eigenen Feld und das Spiel beginnt. Durch gezieltes raten der gegnerischen Schiffe auf dessen Feld werden nach und nach alle Schiffe versenkt. Der erste, der keine Schiffe mehr über Wasser hat, hat verloren. 
+    In diesem Spiel gibt es verschiedene Arten von Schiffen, welche sich in ihrer Länge unterscheiden. Beide Spieler platzieren die gleiche Anzahl an Schiffen in ihrem eigenen Feld und das Spiel beginnt. Durch gezieltes Raten der Position der gegnerischen Schiffe werden nach und nach alle Schiffe versenkt. Der erste, der keine Schiffe mehr über Wasser hat, hat verloren. \\
 	Hierbei steht im Vordergrund, das komplette Spiel übersichtlich in einer einzigen Webpage zu realisieren, um eben die Nutzer schnell und unkompliziert miteinander zu verbinden.
     
 	
@@ -144,9 +144,9 @@
 	\end{comment}
 	
 	\section{Ähnliche Arbeiten}
-	Das Spiel Schiffe versenken wurde bereits des öfteren in Projekten, die im Rahmen des CyberLytics-Labs zustande kamen, umgesetzt. Worauf sich diese Implementationen fokussieren und was Sie von ShipBusters unterscheidet wird im folgenden kurz erläutert:\\
-	Der technische Report Nautical Nonsense \cite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense} setzt im Frontend ebenfalls auf Phaser3, allerdings unterscheidet sich die Kodierung und Speicherung des Spielfeld. Bei der Architektur des Backends gibt es keine Überschneidungen.\\
-	Anders schaut es bei Torpedo Tactics \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics} aus. Hier sind die Software-Module Express.js und socket.IO in beiden Backendarchitekturen zu finden. In beiden Fällen wird damit die Kommunikation zwischen Front- und Backend realisiert. Darüber hinaus sind keine weiteren Gemeinsamkeiten in den beiden Architekturen zu finden. 
+	Das Spiel Schiffe versenken wurde bereits des Öfteren in Projekten, die im Rahmen des CyberLytics-Labs zustande kamen, umgesetzt. Worauf sich diese Implementationen fokussieren und was Sie von ShipBusters unterscheidet wird im folgenden kurz erläutert:\\
+	Der technische Report Nautical Nonsense \cite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense} setzt im Frontend ebenfalls auf Phaser3, allerdings unterscheidet sich die Kodierung und Speicherung des Spielfelds. Bei der Architektur des Backends gibt es keine Überschneidungen.\\
+	Anders schaut es bei Torpedo Tactics \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics} aus. Hier sind die Software-Module Express.js und socket.IO als Gemeinsamkeiten der Backendarchitekturen anzuführen. In beiden Fällen wird damit die Kommunikation zwischen Front- und Backend realisiert. Darüber hinaus sind keine weiteren Überschneidungen in den beiden Architekturen zu finden. 
 	\section{Architekturziele} % \textbar{} \textquote{Architekturziele}}
 
 Die Architektur von ShipBusters wurde mit dem Ziel entworfen, eine performante, reaktionsschnelle und leicht verständliche Webanwendung für das klassische Spiel Schiffe versenken im Multiplayer-Format bereitzustellen. Im Folgenden werden die zentralen Architekturziele erläutert, die bei der Konzeption und Umsetzung der Anwendung berücksichtigt wurden:
@@ -201,31 +201,31 @@ Im folgenden wird die Architektur auf die unterschiedlichen Komponenten aufgebro
 
 \subsection{Presentation Tier \textbar{} Frontend}
 %\lipsum[3]
-Das Frontend wurde mittels Phaser3 implementiert. Um die Umsetzung zum einen möglichst einfach zu halten und es zum anderen der Anwendungskontext es nicht anders erfordert, wurde nur eine einzelne  Szene verwendet, BattleShip.js. Innerhalb dieser Datei werden die verschiedenen Schiffe,  Spielflächen und deren Logik implementiert.\\
+Das Frontend wurde mittels Phaser3 \cite{phaser} implementiert. Um die Umsetzung zum einen möglichst einfach zu halten und es zum anderen der Anwendungskontext es nicht anders erfordert, wurde nur eine einzelne  Szene verwendet, BattleShip.js. Innerhalb dieser Datei werden die verschiedenen Schiffe,  Spielflächen und deren Logik implementiert.\\
 Innerhalb dieser Szene gibt es 2 Grids, welche beide unterschiedliche Zwecke erfüllt. Das erste Grid dient zur Platzierung der eigenen Schiffe und zeigt im weiteren Spielverlauf an, wohin der gegnerische Spieler geschossen hat. Im zweiten Grid kann man auswählen, an welche Stelle man schießen möchte. Außerdem bekommt man hier Feedback, ob ein feindliches Schiff getroffen und/oder versenkt wurde.
 Dieses Feedback wird über Bilder \textquote{weiß.png} geregelt, welche die Basis der Grids bilden. Je nach Zustand, getroffen oder nicht getroffen, wird das Bild rot oder blau eingefärbt.
-Die Schiffe selber wurden über die Bildgenerierung Funktion von ChatGPT erstellt und sind zu Beginn jeweils in horizontaler und senkrechter Ausrichtung neben dem Spielfeld positioniert. Mittels der Maus können diese einfach in das Grid gezogen werden. Wird ein Schiff im Grid platziert, so wird ihr Schwesterschiff automatisch entfernt. Über den 
-\textquote{reset Ships} Button kann man die Schiffe zurücksetzen, sollte man unzufrieden mit derer Platzierung sein. Nachdem alle Schiffe gesetzt wurden, wird der Button aus der Benutzeroberfläche entfernt und das Spiel kann anschließend gestartet werden.
-Im rechten Spielfeld werden die Schüsse registriert indem jedes Feld seine Position als Schuss an den Server schickt und das Ergebnis farblich auf dem Feld registriert, falls der Spieler grade am Zug ist.
+Die Schiffe selber wurden über die Bildgenerierungsfunktion von ChatGPT erstellt und sind zu Beginn jeweils in horizontaler und senkrechter Ausrichtung neben dem Spielfeld positioniert. Mittels der Maus können diese einfach in das Grid gezogen werden. Wird ein Schiff im Grid platziert, so wird ihr Schwesterschiff automatisch entfernt. Über den 
+\textquote{reset Ships} Button kann man die Schiffe zurücksetzen, sollte man unzufrieden mit derer Platzierung sein. Nachdem alle Schiffe gesetzt wurden, wird der Button aus der Benutzeroberfläche entfernt und das Spiel kann anschließend gestartet werden.\\
+Im rechten Spielfeld werden die Schüsse registriert, indem die Schusskoordinaten an den Server geschickt werden. Hier wird dann überprüft, ob es sich um einen Treffer handelt oder nicht. Das Ergebnis wird dem Nutzer anschließend über die Farbe des Feldes ausgegeben.
 Folgende Methoden wurden implementiert, um das oben beschriebene Spielgeschehen zu realisieren:
 \begin{itemize}
-\item \textbf{create():} Erstellt die komplette Szene welche in das Spielfenster reingeladen wird. Hier werden der Hintergrund, die Schiffe und die Spielfelder zum setzen der Spielobjekte sowie jenes welches zum schießen verwendet wird.
-\item \textbf{resetShips(first = false):} Löscht alle gesetzten Schiffe aus dem Spielfeld und setzt alle Schiffe auf ihre Ursprungsposition zurück.
-\item \textbf{fillPlayerArray():} erstellt die linke Spielfläche in denen die Schiffe reingezogen werden.
+\item \textbf{create():} Erstellt die komplette Szene, welche in das Spielfenster reingeladen wird. Hier werden der Hintergrund, die Schiffe und die Spielfelder initialisiert.
+\item \textbf{resetShips(first = false):} Löscht alle gesetzten Schiffe aus dem Spielfeld und setzt Sie auf ihre Ursprungspositionen zurück.
+\item \textbf{fillPlayerArray():} erstellt das linke Grid, in welches die Schiffe reingezogen werden können.
 \item \textbf{sendHitLocationToServer(x,y):} sendet die geklickten Koordinaten aus dem rechten Spielfeld an den Server.
-\item \textbf{sendShipLocationToServer(A):} Nachdem  alle Schiffe gesetzt worden sind wird damit das Spielfeld A an den Server geschickt.
-\item \textbf{gameOverPopUp(iWon):} erstellt ein Popup in der Benutzeroberfläche, welche den Sieger der Partie erklärt und einen Neustart Knopf bereitstellt um das Spiel von neuem zu Starten.
+\item \textbf{sendShipLocationToServer(A):} Nachdem  alle Schiffe gesetzt wurden, wird hiermit das Spielfeld A an den Server geschickt.
+\item \textbf{gameOverPopUp(iWon):} erstellt ein Popup in der Benutzeroberfläche, welche den Sieger der Partie erklärt und einen Neustart Knopf bereitstellt um das Spiel von Neuem zu Starten.
 \end{itemize}
 
 
 \subsection{Backend}
-Das Backend von ShipBusters basiert auf Node.js\cite{node} in Kombination mit Express.js\cite{express} und Socket.IO\cite{socketio}. Während Express.js den grundlegenden Webserver bereitstellt (z.B. für das Hosting statischer Dateien oder einfache API-Endpunkte), übernimmt Socket.IO die Kommunikation in beide Richtungen zwischen Server und Clients über WebSockets. Diese Architektur ermöglicht ein reaktionsfähiges System, das sich besonders gut für Multiplayer-Spiele eignet.
+Das Backend von ShipBusters basiert auf Node.js \cite{node} in Kombination mit Express.js \cite{express} und Socket.IO \cite{socketio}. Während Express.js den grundlegenden Webserver bereitstellt (beispielsweise für das Hosting statischer Dateien oder einfache API-Endpunkte), übernimmt Socket.IO die Kommunikation in beide Richtungen zwischen Server und Clients über WebSockets. Diese Architektur ermöglicht ein reaktionsfähiges System, das sich besonders gut für Multiplayer-Spiele eignet.
 
-Die zentrale Spiellogik wird im Modul namens gameManager verwaltet. Dieses ist dafür zuständig, neue Spiele (bzw. Lobbys) zu erstellen, die Spielfelder der Spieler entgegenzunehmen und jeden Spielzug zu überprüfen. Die Felder selbst sind als 10×10-Raster umgesetzt, Schiffe werden durch den Wert (1) markiert. Greift ein Spieler ein Feld an, überprüft das System automatisch, ob es ein Treffer (X), ein Fehlschuss (O) oder das letzte Schiff des Gegners war.
+Die zentrale Spiellogik wird im Modul gameManager verwaltet. Dieses ist dafür zuständig neue Spiele (bzw. Lobbys) zu erstellen, die Spielfelder der Spieler entgegenzunehmen und jeden Spielzug zu überprüfen. Die Felder selbst sind als 10×10-Raster umgesetzt wobei Schiffe durch den Wert (1) markiert werden. Feuert ein Spieler auf ein Feld an, überprüft das System automatisch, ob es ein Treffer (X), ein Fehlschuss (O) oder das letzte Schiff des Gegners war.
 
-Ein Spiel beginnt in der Regel damit, dass ein Spieler eine Lobby eröffnet oder einer bestehenden beitritt. Über die WebSockets werden die Verbindungen der Spieler eindeutig identifiziert. Sobald beide Teilnehmer ihr Spielfeld eingereicht haben, startet das Spiel und die Spieler führen abwechselnd ihre Angriffe aus. Das System achtet genau darauf, dass der richtige Spieler am Zug ist und keine ungültigen Aktionen ausgeführt werden. Ereignisse wie Treffer, Fehlschüsse oder das Ende eines Spiels werden sofort an beide Spieler übermittelt.
+Ein Spiel beginnt in der Regel damit, dass ein Spieler eine Lobby eröffnet oder einer bestehenden beitritt. Über die WebSockets werden die Verbindungen der Spieler eindeutig identifiziert. Sobald beide Teilnehmer alle Schiffe platziert haben, startet das Spiel und die Spieler führen abwechselnd ihre Angriffe aus. Das System achtet genau darauf, dass der richtige Spieler am Zug ist und keine ungültigen Aktionen ausgeführt werden. Ereignisse wie Treffer, Fehlschüsse oder das Ende eines Spiels werden sofort an beide Spieler mittels Socket-Events übermittelt.
 
-Socket-Events: Socket-Events sind Nachrichten, die über eine WebSocket-Verbindung zwischen Client und Server ausgetauscht werden. Ein Client sendet ein Event, woraufhin der Server reagiert und ein passende Antwort zurückschickt. Im folgenden werden alle wichtigen Socket-Events genauer beschrieben:
+Socket-Events sind Nachrichten, die über eine WebSocket-Verbindung zwischen Client und Server ausgetauscht werden. Ein Client sendet ein Event, woraufhin der Server reagiert und eine passende Antwort zurückschickt. Im folgenden werden alle wichtigen Socket-Events genauer beschrieben:
 \begin{itemize}
 \item \textbf{createGame:} Ein Spieler erstellt eine neue Lobby. Der Server generiert eine eindeutige gameId.
 \item \textbf{gameCreated:}  Bestätigung an den Spieler, dass die Lobby erfolgreich erstellt wurde. Enthält die gameId.
@@ -234,7 +234,7 @@ Socket-Events: Socket-Events sind Nachrichten, die über eine WebSocket-Verbindu
 \item \textbf{disconnect:} Wenn ein Spieler die Verbindung trennt, wird der verbleibende Spieler informiert.
 \item \textbf{submitField:} Ein Spieler übermittelt sein vorbereitetes Spielfeld (10×10 Matrix mit Schiffen).
 \item \textbf{matchReady:} Sobald beide Spieler ihr Feld übermittelt haben, wird dieses Event gesendet.
-\item \textbf{attack}: Der Spieler greift ein Feld an (Koordinaten x, y) auf dem Gegnerfeld.
+\item \textbf{attack}: Der Spieler greift ein Feld (Koordinaten x, y) auf dem Gegnerfeld an.
 \item \textbf{attackResult:} Reaktion auf den Angriff: Treffer oder nicht, ob das Spiel beendet ist, wer gewonnen hat und wer als nächstes dran ist.
 \item \textbf{error:} Fehlermeldung für das jeweilige Event
 \end{itemize}
@@ -246,30 +246,29 @@ Socket-Events: Socket-Events sind Nachrichten, die über eine WebSocket-Verbindu
 \end{figure}
 
 \subsection{Softwaretests}
-Im Rahmen der Softwareentwicklung wurde sowohl im Frontend als auch im Backend auf Unit-Tests mit Jest gesetzt, um die Zuverlässigkeit und Korrektheit zentraler Funktionen sicherzustellen. Auch wenn kein vollständiges Test-Driven Development verfolgt wurde, diente das Testen als integraler Bestandteil der Qualitätssicherung während der Implementierungsphasen.\\
-Aufgrund der stark grafikorientierten Natur der Anwendung – insbesondere durch den Einsatz von Phaser 3 – war ein vollumfängliches automatisiertes UI-Testing nicht praktikabel. Stattdessen lag der Fokus auf der Testbarkeit logikorientierter Funktionen, die unabhängig von der Rendering-Engine ablaufen.\\
+Im Rahmen der Softwareentwicklung wurde sowohl im Frontend als auch im Backend auf Unit-Tests mit Jest gesetzt, um die Zuverlässigkeit und Korrektheit zentraler Funktionen sicherzustellen. Das Testen diente als integraler Bestandteil der Qualitätssicherung während der Implementierungsphasen.\\
+Aufgrund der stark grafikorientierten Natur der Anwendung, insbesondere durch den Einsatz von Phaser 3, war ein vollumfängliches automatisiertes UI-Testing nicht sinnvoll. Stattdessen lag der Fokus auf der Testbarkeit logikorientierter Funktionen, die unabhängig von der Rendering-Engine ablaufen.\\
 Getestet wurden unter anderem:
 \begin{itemize}
 \item Funktionen zur Verwaltung des Spielfeldzustands, z.B. das Aktualisieren von Spielerpositionen.
 \item Logik zur Kollisionsbehandlung und zur Erkennung bestimmter Spielereignisse.
-\item Hilfsfunktionen wie Zufallsentscheidungen oder Timer-Mechanismen.
 \end{itemize}
-Diese Tests wurden mit Jest als isolierte Module geschrieben.\\
-Das Backend besteht aus einem Node.js-Server, welcher mithilfe von Express und Socket.io die Kommunikation zwischen Clients sowie die Spiellogik verwaltet. Da das Backend für die Spielkoordination und die Synchronisierung der Spielzustände verantwortlich ist, war hier eine verlässliche Funktionsweise essenziell.\\
+Diese Tests wurden mit Jest als isolierte Module, soweit möglich geschrieben.\\
+Da das Backend für die Spielkoordination und die Synchronisierung der Spielzustände verantwortlich ist, war hier eine verlässliche Funktionsweise essenziell.\\
 Die Backend-Tests mit Jest konzentrierten sich auf:\\
 \begin{itemize}
 \item Die Kernfunktionen der Spiellogik, einschließlich Spielerstellung, Spielerbeitritt, Feldvalidierung und Angriffsmechaniken.
 \item Die Socket-Event-Handler durch Mocking der gameManager-Funktionen. Der Fokus liegt auf der korrekten Ereignisweiterleitung und Fehlerbehandlung in der Kommunikationsschicht zwischen Client und Server.
-\item Die vollständige Socket.io-Kommunikation mit echten Verbindungen. Hierbei wird ein echter HTTP-Server und Socket.io-Server gestartet, mehrere Clients simuliert und komplexe Szenarien wie Spielerstellung, Beitritt und Disconnect-Handling getestet.
+\item Die vollständige Socket.io-Kommunikation mit echten Verbindungen. Hierbei werden mehrere Clients simuliert und komplexe Szenarien wie Spielerstellung, Beitritt und Disconnect-Handling getestet.
 \end{itemize}
 Die durchgeführten Tests deckten primär die Kernfunktionen der Spiellogik und der Serverkommunikation ab. Visuelle Tests, sowie End-to-End-Tests wurden im Rahmen dieses Projekts nicht umgesetzt, könnten aber in einer späteren Entwicklungsphase zur weiteren Qualitätssicherung beitragen.\\
-Insgesamt leistete das Testing einen wichtigen Beitrag zur Fehlerprävention während der Entwicklung und erleichterte insbesondere Refactoring-Prozesse und kleinere Umstrukturierungen im Code erheblich.
+Insgesamt leistete das Testing einen wichtigen Beitrag zur Fehlerfindung und Prävention während der Entwicklung.
 
 \section{Lessons Learned}
-Im Laufe der Entwicklung von ShipBusters haben wir Erkenntnisse gesammelt, die wir im Folgenden zusammenfassen möchten:
+Im Laufe der Entwicklung von ShipBusters wurden folgende Erkenntnisse gesammelt:
 
 \begin{itemize}
-\item Gute Konsolenausgaben (Logs) waren entscheidend für die Entwicklung im Backend, da sie halfen, serverseitige Abläufe besser nachvollziehen und Fehlerquellen schneller identifizieren zu können.
+\item Gute Konsolenausgaben (Logs) waren entscheidend für die Entwicklung im Backend, da Sie halfen, serverseitige Abläufe besser nachvollziehen und Fehlerquellen schneller identifizieren zu können.
 \item Auch im Frontend erwiesen sich Konsolenausgaben als hilfreiches Tool, um fehlerhafte Elemente schneller zu identifizieren und neue Elemente richtig einzubinden
 \item Das angewandte Pair Programming führte zu einer verbesserten Effizienz und Zeitoptimierung in der Entwicklung, da einerseits Erfahrungen und neue Erkenntnisse direkt geteilt, aber auch Probleme in Echtzeit besprochen und gelöst werden konnten.
 \end{itemize}
@@ -277,8 +276,7 @@ Im Laufe der Entwicklung von ShipBusters haben wir Erkenntnisse gesammelt, die w
 
 
 \section{Fazit und Ausblick}
-Mit ShipBusters wurde ein rundenbasiertes Multiplayer-Spiel geschaffen. Die serverseitige Spiellogik erlaubt, eine reaktionsfähige, bidirektionale Kommunikation zwischen Client und Server. Der Spielablauf vom Erstellen einer Lobby bis zum Spielende funktioniert zuverlässig, und durch automatisierte Tests wurde die Logik abgesichert.
-
+Mit ShipBusters wurde ein rundenbasiertes Multiplayer-Spiel geschaffen. Die serverseitige Spiellogik erlaubt, eine reaktionsfähige, bidirektionale Kommunikation zwischen Client und Server. Der Spielablauf vom Erstellen einer Lobby bis zum Spielende funktioniert zuverlässig und durch automatisierte Tests wurde die Logik abgesichert.\\
 Für zukünftige Versionen sind bereits mehrere sinnvolle Erweiterungen denkbar:
 
 \begin{itemize}
@@ -289,7 +287,6 @@ Für zukünftige Versionen sind bereits mehrere sinnvolle Erweiterungen denkbar:
 \end{itemize}
 
 Diese Funktionen würden das Spiel nicht nur abwechslungsreicher, sondern auch benutzerfreundlicher machen.
-\{\,\faWarning{} You must not leave the bibliography blank. Add appropriate references to your related work.\}
 
 %%% Previous TechReps
 %% INSTRUCTION: Remove the irrelevant ones and cite
