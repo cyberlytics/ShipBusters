@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createLobbyButton.addEventListener("click", async () => {
         try {
-            errorMsgDisplay.visibility = "hidden";
+            errorMsgDisplay.style.visibility = "hidden";
             socket.emit("createGame");
 
             const { gameId } = await waitForSocketEvent(socket, "gameCreated");
@@ -40,17 +40,21 @@ document.addEventListener("DOMContentLoaded", () => {
             lobbyCodeDisplay.style.visibility = "visible";
 
             createLobbyButton.style.visibility = "hidden";
+
+            leaveLobbyButton.style.visibility = "visible";
+            joinDiv.style.visibility = "hidden";
         } catch (err) {
             let errMsg = "Fehler beim Lobby-Erstellen: " + err.message;
             errorMsgDisplay.textContent = errMsg;
-            errorMsgDisplay.visibility = "visible";
+            errorMsgDisplay.style.visibility = "visible";
             console.error(errMsg);
         }
     });
 
     joinLobbyButton.addEventListener("click", async () => {
+        console.log("Warum bin ich im joinLobby");
         try {
-            errorMsgDisplay.visibility = "hidden";
+            errorMsgDisplay.style.visibility = "hidden";
 
             let lobbyCodeStr = lobbyCodeUserInput.value;
             console.log(lobbyCodeStr);
@@ -73,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (result.type === "error") {
                 let errMsg = "Fehler beim Beitreten: " + result.data.message;
                 errorMsgDisplay.textContent = errMsg;
-                errorMsgDisplay.visibility = "visible";
+                errorMsgDisplay.style.visibility = "visible";
                 console.error(errMsg);
                 return;
             }
@@ -88,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             let errMsg = "Fehler beim Joinen: " + err.message;
             errorMsgDisplay.textContent = errMsg;
-            errorMsgDisplay.visibility = "visible";
+            errorMsgDisplay.style.visibility = "visible";
             console.error(errMsg);
         }
     });
