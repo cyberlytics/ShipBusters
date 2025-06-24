@@ -259,11 +259,11 @@ export class BattleShip extends Phaser.Scene {
         this.ships.add(this.add.image(480, 400, 'destroyer_q').setOrigin(0,0.5));
         
         // from top to bottom
-        this.ships.add(this.add.image(40,  500, 'carrier_h').setOrigin(0,0));
-		this.ships.add(this.add.image(120, 500, 'battleship_h').setOrigin(0,0));
-		this.ships.add(this.add.image(200, 500, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(280, 500, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(360, 500, 'destroyer_h').setOrigin(0,0));
+        this.ships.add(this.add.image(40,  515, 'carrier_h').setOrigin(0,0.10));
+        this.ships.add(this.add.image(120, 515, 'battleship_h').setOrigin(0,0.11));
+        this.ships.add(this.add.image(200, 520, 'cruiser_h').setOrigin(0,0.16));
+        this.ships.add(this.add.image(280, 520, 'cruiser_h').setOrigin(0,0.16));
+        this.ships.add(this.add.image(360, 520, 'destroyer_h').setOrigin(0,0.25));
 
         this.ships.children.iterate((ship) =>{
             ship.setInteractive({ draggable:true });
