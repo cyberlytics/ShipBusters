@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const createP = document.getElementById("create");
     const joinDiv = document.getElementById("join");
 
-    const socket = io("http://localhost:3000");
+    const socket = window.socket;//io("http://localhost:3000");
 
     // Helper-Funktion: Warte auf ein Socket-Event als Promise
     function waitForSocketEvent(socket, eventName, timeout = 10000) {
@@ -52,13 +52,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     joinLobbyButton.addEventListener("click", async () => {
-        console.log("Warum bin ich im joinLobby");
         try {
             errorMsgDisplay.style.visibility = "hidden";
 
             let lobbyCodeStr = lobbyCodeUserInput.value;
             console.log(lobbyCodeStr);
             socket.emit("joinGame", { gameId: lobbyCodeStr });
+            lobbyCodeDisplay.textContent = lobbyCodeStr;
             console.log(lobbyCodeDisplay.textContent);
 
             // markiere Events mit Typ

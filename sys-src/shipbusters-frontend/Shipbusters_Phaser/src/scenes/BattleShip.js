@@ -21,7 +21,7 @@ export class BattleShip extends Phaser.Scene {
         const availableShipsMAX = 5;
         this.background = this.add.tileSprite(640, 360, 1280, 720, 'background');
         this.ships = this.add.group();
-        this.socket = io("localhost:3000"); //IP fehlt noch
+        this.socket = window.socket;
         let availableShips = availableShipsMAX;
 
         let A = this.fillPlayerArray();
@@ -292,27 +292,29 @@ export class BattleShip extends Phaser.Scene {
 
     // Server functions
     sendHitLocationToServer(x,y){
-        let gameId = document.getElementById("gameId");
+        let gameId = document.getElementById("lobbyCode").textContent;
         this.socket.emit("attack", {gameId, x,y});
     }
 
     sendShipLocationToServer(A){
-        const data = Array.from({ length:11}, () => Array(11).fill(0));
+        let gameId = document.getElementById("lobbyCode").textContent;
+        console.log(gameId);
+        const field = Array.from({ length:11}, () => Array(11).fill(0));
         // clean Array
         for(let i = 0; i < 10; i++) {
             for(let a = 0; a < 10; a++ ){
-                data[i][a] = A[i+1][a+1];
+                field[i][a] = A[i+1][a+1];
             }
         }
 
-        this.socket.emit("submitField", data);
+        this.socket.emit("submitField", {gameId, field});
     }
 
     swapTurn(current){
         for(let i = 0; i < 10; i++){
             for(let a = 0; a < 10; a++){
                 // Make tiles clickable
-                let tile = this.enemyArray[i][a];
+                let tile = this.enemyArray[i+1][a+1];
                 if(current){
                     tile.setInteractive();
                 }
