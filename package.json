@@ -1,0 +1,14 @@
+{
+  "name": "shipbusters-quality_of_life",
+  "private": true,
+  "scripts": {
+    "installAll": "npm --prefix ./sys-src/shipbusters-backend install && npm --prefix ./sys-src/shipbusters-frontend/shipbusters_phaser install",
+    "startWin": "call start-all.bat",
+    "startLinOrMac": "bash ./start-all.sh",
+    "test": "npm --prefix ./sys-src/shipbusters-backend test && npm --prefix ./sys-src/shipbusters-frontend/shipbusters_phaser test"
+
+  },
+  "devDependencies": {
+    
+  }
+}

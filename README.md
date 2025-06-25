@@ -9,7 +9,7 @@ Setup test:
 
     
 
-Execute tests:
+Tests ausführen:
     cd into directory where tests and code to test is stored
     write "npm test" into the cmd
 
@@ -25,3 +25,17 @@ Setup Frontend:
     http-server
 
     => auf link klicken
+
+
+Alternativ: 
+    cd "wae-2025ss-teamblue-shipbusters"
+    npm run installAll
+
+    npm run startWin
+  oder
+    npm run startLinOrMac
+
+    !!das Linux/Mac Skript wurde nicht getestet!!
+
+    Alle Tests starten:
+    npm test
