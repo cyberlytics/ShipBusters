@@ -27,7 +27,7 @@ function lobbySocket(io) {
     });
 
     // Event wenn ein Spieler die Verbindung trennt
-    socket.on("disconnect", () => {
+    socket.on("quitLobby", () => {
       const gameId = removePlayerFromGame(socket.id);
       if (gameId) {
         socket.to(gameId).emit("playerLeft", { socketId: socket.id });
