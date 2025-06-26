@@ -29,19 +29,19 @@ export class BattleShip extends Phaser.Scene {
         this.enemyArray = Array.from({ length:11}, () => Array(11).fill(0));
 
         for(let i = 0; i < 10; i++){
-            this.enemyArray[i+1][0] = 800 + i*40;
+            this.enemyArray[0][i+1] = 800 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
-                    this.enemyArray[0][a+1] = 80 + a*40;
+                    this.enemyArray[a+1][0] = 80 + a*40;
                 }
                 // Add possibility to click the tiles 
                 let tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
                 
                 tile.on('pointerdown', () => {
-                    //console.log(`Tile clicked at grid [${i}, ${a}]`);
                     // Insert the communication to the other player
-                    this.sendHitLocationToServer(i,a);
-                    tile.setTint(0xff0000); // set tile to red
+                    this.sendHitLocationToServer(a,i);
+                    tile.setTint(0x0000ff); // set tile to blue
+                    //tile.setTint(0xff0000); // set tile to red
                     tile.marked = true;
                 });
 
@@ -122,32 +122,33 @@ export class BattleShip extends Phaser.Scene {
             }
 
             for(let i = 1; i < 11; i++){
-                if(A[i][0] == x){
+                if(A[0][i] == x){
                     for(let a = 1; a < 11; a++){
-                        if(A[0][a] == y){
+                        if(A[a][0] == y){
                             let occu = false;
                             let comb = 0;
                             let lr = shiptype.includes('_q');
-                            if(lr) comb = i + shipLength -1 ;
-                            else comb = a + shipLength;
+                            if(lr) comb = i + shipLength - 1;
+                            else comb = a + shipLength - 1;
+                            console.log(comb);
                             if(comb < 11){
                                 switch(lr){
                                 case true:
                                     for(let j = 0; j < shipLength; j++){
-                                        if(A[i+j][a] == 1) {
+                                        if(A[a][i+j] == 1) {
                                             occu = true;
                                             break;
                                         }
-                                        A[i+j][a] = 1; //belegt
+                                        A[a][i+j] = 1; //belegt
                                     }
                                     break;
                                 case false:
                                     for(let j = 0; j < shipLength; j++){
-                                        if(A[i][a+j] == 1) {
+                                        if(A[a+j][i] == 1) {
                                             occu = true;
                                             break;
                                         }
-                                        A[i][a+j] = 1; //belegt
+                                        A[a+j][i] = 1; //belegt
                                     }
                                     break;
                                 default:
@@ -207,15 +208,15 @@ export class BattleShip extends Phaser.Scene {
 
             if(this.socket.id == attackerId){
                 if(hit){
-                    this.enemyArray[x+1][y+1].setTint(0xffffff);
+                    this.enemyArray[y+1][x+1].setTint(0xff0000); // hit is red
                 }
                 this.swapTurn(false);
                 resetButton.setText("Enemy Turn");
             }    
 
             if(this.socket.id == nextTurn){
-                let xcord = A[x+1][0];
-                let ycord = A[0][y+1];
+                let xcord = A[0][x+1];
+                let ycord = A[y+1][0];
                 let tile = this.add.image(xcord + 20, ycord, 'weiß').setDepth(9);
                 if(hit){    
                     tile.setTint(0xff0000);
@@ -279,12 +280,12 @@ export class BattleShip extends Phaser.Scene {
        const A = Array.from({ length:11}, () => Array(11).fill(0));
 
         for(let i = 0; i < 10; i++){
-            A[i+1][0] = 40 + i*40;
+            A[0][i+1] = 40 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
-                    A[0][a+1] = 80 + a*40;
+                    A[a+1][0] = 80 + a*40;
                 }
-                this.add.image(60 + i*40, 80 + a*40, 'weiß').setDepth(0);
+                this.add.image(60 + a*40, 80 + i*40, 'weiß').setDepth(0);
             }   
         }
         return A;
@@ -299,14 +300,13 @@ export class BattleShip extends Phaser.Scene {
     sendShipLocationToServer(A){
         let gameId = document.getElementById("lobbyCode").textContent;
         console.log(gameId);
-        const field = Array.from({ length:11}, () => Array(11).fill(0));
+        const field = Array.from({ length:10}, () => Array(10).fill(0));
         // clean Array
         for(let i = 0; i < 10; i++) {
             for(let a = 0; a < 10; a++ ){
-                field[i][a] = A[i+1][a+1];
+                field[a][i] = A[a+1][i+1];
             }
         }
-
         this.socket.emit("submitField", {gameId, field});
     }
 
@@ -314,7 +314,7 @@ export class BattleShip extends Phaser.Scene {
         for(let i = 0; i < 10; i++){
             for(let a = 0; a < 10; a++){
                 // Make tiles clickable
-                let tile = this.enemyArray[i+1][a+1];
+                let tile = this.enemyArray[a+1][i+1];
                 if(current){
                     tile.setInteractive();
                 }
