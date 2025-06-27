@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const socket = window.socket;//io("http://localhost:3000");
 
     // Helper-Funktion: Warte auf ein Socket-Event als Promise
-    function waitForSocketEvent(socket, eventName, timeout = 10000) {
+    function waitForSocketEvent(socket, eventName, timeout = 4000) {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 socket.off(eventName, onEvent);

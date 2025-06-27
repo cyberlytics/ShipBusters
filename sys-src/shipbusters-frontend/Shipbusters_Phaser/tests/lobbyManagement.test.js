@@ -74,7 +74,7 @@ describe("Lobby Event Handling", () => {
     test("should show error if create lobby times out", async () => {
         createLobbyButton.click();
 
-        await new Promise(resolve => setTimeout(resolve, 1050));
+        await new Promise(resolve => setTimeout(resolve, 4050));
         
         expect(errorMsgDisplay.textContent).toMatch(/Fehler beim Lobby-Erstellen/);
         expect(errorMsgDisplay.style.visibility).toBe("visible");
