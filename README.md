@@ -1,3 +1,4 @@
+#ShipBusters
 ## Voraussetzungen
 
 - [Node.js](https://nodejs.org/)
@@ -84,6 +85,4 @@ npx http-server
 ```
 
 Anschließend den angezeigten Link im Browser öffnen.
-
----
 
