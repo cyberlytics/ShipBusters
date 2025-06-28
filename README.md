@@ -84,5 +84,5 @@ npm install
 npx http-server
 ```
 
-Anschließend den angezeigten Link im Browser öffnen.
+Anschließend den angezeigten Link (127.0.0.1:8080) im Browser öffnen.
 
