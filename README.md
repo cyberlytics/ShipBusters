@@ -24,7 +24,7 @@ oder
 npm run startLinOrMac  # für Linux / macOS
 ```
 
-> ⚠️ Das Linux/Mac-Skript wurde bisher **nicht getestet**.
+> Das Linux/Mac-Skript wurde bisher **nicht getestet**.
 
 ---
 
