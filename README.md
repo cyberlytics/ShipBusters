@@ -74,6 +74,8 @@ npm install
 npm start
 ```
 
+Backend-Server läuft unter https://localhost:3000
+
 ---
 
 ## nur Frontend starten
