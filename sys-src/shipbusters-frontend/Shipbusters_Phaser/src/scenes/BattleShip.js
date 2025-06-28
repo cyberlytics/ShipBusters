@@ -38,11 +38,12 @@ export class BattleShip extends Phaser.Scene {
                 let tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
                 
                 tile.on('pointerdown', () => {
-                    // Insert the communication to the other player
-                    this.sendHitLocationToServer(a,i);
-                    tile.setTint(0x0000ff); // set tile to blue
-                    //tile.setTint(0xff0000); // set tile to red
-                    tile.marked = true;
+                    if(!tile.marked){
+                        // Insert the communication to the other player
+                        this.sendHitLocationToServer(i,a);
+                        tile.setTint(0x0000ff); // set tile to blue
+                        tile.marked = true;
+                    }
                 });
 
                 tile.on('pointerover', () => {
@@ -67,8 +68,6 @@ export class BattleShip extends Phaser.Scene {
             fontSize: '28px',
             color: '#ffffff',
             align: 'center',
-            //fixedWidth: 200,
-            //fixedHeight: 50,
             backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5);
         
         resetButton.setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
@@ -199,16 +198,16 @@ export class BattleShip extends Phaser.Scene {
         this.socket.on("attackResult", ({attackerId, x,y,hit, gameOver, winner, nextTurn}) => {
             if(gameOver){
                 if(winner == this.socket.id){
-                    gameOverPopUp(true);
+                    this.gameOverPopUp(true);
                 }
                 else{
-                    gameOverPopUp(false);
+                    this.gameOverPopUp(false);
                 }
             }
 
             if(this.socket.id == attackerId){
                 if(hit){
-                    this.enemyArray[y+1][x+1].setTint(0xff0000); // hit is red
+                    this.enemyArray[x+1][y+1].setTint(0xff0000); // hit is red
                 }
                 this.swapTurn(false);
                 resetButton.setText("Enemy Turn");
@@ -326,14 +325,18 @@ export class BattleShip extends Phaser.Scene {
     }
 
     gameOverPopUp(iWon){
-        const overlay = this.add.rectangle(400,300,800,600,0x000000,0.6).setDepth(10);
+        const overlay = this.add.tileSprite(640, 360, 1280, 720, 'background').setDepth(10);
         
         let winnerText;
-        if(iWon) winnerText = "Game Over! You Won"; 
-        else winnerText = "Game Over! You Lost";
-        const text = this.add.text(400,200, winnerText).setOrigin(0.5).setDepth(11);
+        if(iWon) winnerText = "Game Over! You Won!"; 
+        else winnerText = "Game Over! You Lost!";
+        const text = this.add.text(640,400, winnerText,{
+            fontFamily: 'Arial',
+            fontSize: '48px',
+            color: '#ffffff',
+            align: 'center'}).setOrigin(0.5).setDepth(11);
 
-        const restartButton = this.add.text(400,400,'Restart',{
+        const restartButton = this.add.text(640,640,'Restart',{
             fontFamily: 'Arial',
             fontSize: '28px',
             color: '#ffffff',
