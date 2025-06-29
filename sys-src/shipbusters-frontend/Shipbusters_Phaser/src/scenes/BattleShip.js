@@ -336,16 +336,16 @@ export class BattleShip extends Phaser.Scene {
             color: '#ffffff',
             align: 'center'}).setOrigin(0.5).setDepth(11);
 
-        const restartButton = this.add.text(640,640,'Restart',{
+        const restartButton = this.add.text(640,640,'Reload Tab to Play Again',{
             fontFamily: 'Arial',
             fontSize: '28px',
             color: '#ffffff',
             align: 'center',
-            fixedWidth: 200,
-            fixedHeight: 50,
+            //fixedWidth: 200,
+            //fixedHeight: 50,
             backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5).setDepth(11);
         
-        restartButton.setInteractive().on('pointerdown', () => {this.scene.restart();});
+        /*restartButton.setInteractive().on('pointerdown', () => {this.scene.restart();});
 
         restartButton.on('pointerover',() =>{
             restartButton.setBackgroundColor('#8d8d8d');
@@ -353,6 +353,6 @@ export class BattleShip extends Phaser.Scene {
 
         restartButton.on('pointerout',() =>{
             restartButton.setBackgroundColor('#2d2d2d');
-        });
+        });*/
     }
 }
