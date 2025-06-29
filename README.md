@@ -1,27 +1,90 @@
-# WAE-2025SS-TeamBlue-ShipBusters
+# ShipBusters
+## Voraussetzungen
 
-Vorraussetzungen:
-    Node.js
-    Package manager (recommended: npm)
+- [Node.js](https://nodejs.org/)
+- Ein Package Manager (empfohlen: `npm`)
 
-Setup test:
-    npm install --save-dev jest
+---
 
-    
+## Alles automatisch starten
 
-Execute tests:
-    cd into directory where tests and code to test is stored
-    write "npm test" into the cmd
+```bash
+cd wae-2025ss-teamblue-shipbusters
+npm run installAll
+```
 
-Setup Backend:
-    cd sys-src/shipbusters-backend
-    npm install
-    npm start
+Dann:
+
+```bash
+npm run startWin     # für Windows
+```
+
+oder
+
+```bash
+npm run startLinOrMac  # für Linux / macOS
+```
+
+> Das Linux/Mac-Skript wurde bisher **nicht getestet**.
+
+---
+
+## Alle Tests auf einmal starten
+
+```bash
+npm test
+```
+
+---
+
+## Alternativ: alles einzeln starten
 
 
-Setup Frontend:
-    cd sys-src/shipbusters-frontend
-    npm install --global http-server
-    http-server
+## Setup für Tests (sollte durch npm install bereits abgedeckt werden, nur für den Fall der Fälle)
 
-    => auf link klicken
+```bash
+npm install --save-dev jest
+```
+
+## Tests ausführen
+
+1. In das Verzeichnis navigieren, das die zu testenden Dateien und die Tests enthält:
+
+```bash
+cd <cd sys-src\shipbusters-frontend\Shipbusters_Phaser>
+```
+oder
+```bash
+cd <cd sys-src\shipbusters-backend>
+```
+
+2. Dann Tests ausführen:
+
+```bash
+npm test
+```
+
+---
+
+## nur Backend starten
+
+```bash
+cd sys-src/shipbusters-backend
+npm install
+npm start
+```
+
+Backend-Server läuft unter https://localhost:3000
+
+---
+
+## nur Frontend starten
+
+```bash
+cd sys-src/shipbusters-frontend
+npm install
+npx http-server
+```
+
+Anschließend den angezeigten Link (127.0.0.1:8080) im Browser öffnen.
+

@@ -18,4 +18,4 @@ npm install
 npm start
 ```
 
-Open the App in your browser under https://localhost:3000
+Backend-Server runs under https://localhost:3000

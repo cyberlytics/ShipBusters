@@ -21,7 +21,7 @@ export class BattleShip extends Phaser.Scene {
         const availableShipsMAX = 5;
         this.background = this.add.tileSprite(640, 360, 1280, 720, 'background');
         this.ships = this.add.group();
-        this.socket = io("localhost:3000"); //IP fehlt noch
+        this.socket = window.socket;
         let availableShips = availableShipsMAX;
 
         let A = this.fillPlayerArray();
@@ -29,20 +29,21 @@ export class BattleShip extends Phaser.Scene {
         this.enemyArray = Array.from({ length:11}, () => Array(11).fill(0));
 
         for(let i = 0; i < 10; i++){
-            this.enemyArray[i+1][0] = 800 + i*40;
+            this.enemyArray[0][i+1] = 800 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
-                    this.enemyArray[0][a+1] = 80 + a*40;
+                    this.enemyArray[a+1][0] = 80 + a*40;
                 }
                 // Add possibility to click the tiles 
                 let tile = this.add.image(820 + i*40, 80 + a*40, 'weiß');
                 
                 tile.on('pointerdown', () => {
-                    //console.log(`Tile clicked at grid [${i}, ${a}]`);
-                    // Insert the communication to the other player
-                    this.sendHitLocationToServer(i,a);
-                    tile.setTint(0xff0000); // set tile to red
-                    tile.marked = true;
+                    if(!tile.marked){
+                        // Insert the communication to the other player
+                        this.sendHitLocationToServer(i,a);
+                        tile.setTint(0x0000ff); // set tile to blue
+                        tile.marked = true;
+                    }
                 });
 
                 tile.on('pointerover', () => {
@@ -67,8 +68,6 @@ export class BattleShip extends Phaser.Scene {
             fontSize: '28px',
             color: '#ffffff',
             align: 'center',
-            //fixedWidth: 200,
-            //fixedHeight: 50,
             backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5);
         
         resetButton.setInteractive().on('pointerdown', () => {this.resetShips(); A = this.fillPlayerArray(); availableShips = availableShipsMAX;});
@@ -122,32 +121,33 @@ export class BattleShip extends Phaser.Scene {
             }
 
             for(let i = 1; i < 11; i++){
-                if(A[i][0] == x){
+                if(A[0][i] == x){
                     for(let a = 1; a < 11; a++){
-                        if(A[0][a] == y){
+                        if(A[a][0] == y){
                             let occu = false;
                             let comb = 0;
                             let lr = shiptype.includes('_q');
-                            if(lr) comb = i + shipLength -1 ;
-                            else comb = a + shipLength;
+                            if(lr) comb = i + shipLength - 1;
+                            else comb = a + shipLength - 1;
+                            console.log(comb);
                             if(comb < 11){
                                 switch(lr){
                                 case true:
                                     for(let j = 0; j < shipLength; j++){
-                                        if(A[i+j][a] == 1) {
+                                        if(A[a][i+j] == 1) {
                                             occu = true;
                                             break;
                                         }
-                                        A[i+j][a] = 1; //belegt
+                                        A[a][i+j] = 1; //belegt
                                     }
                                     break;
                                 case false:
                                     for(let j = 0; j < shipLength; j++){
-                                        if(A[i][a+j] == 1) {
+                                        if(A[a+j][i] == 1) {
                                             occu = true;
                                             break;
                                         }
-                                        A[i][a+j] = 1; //belegt
+                                        A[a+j][i] = 1; //belegt
                                     }
                                     break;
                                 default:
@@ -198,24 +198,24 @@ export class BattleShip extends Phaser.Scene {
         this.socket.on("attackResult", ({attackerId, x,y,hit, gameOver, winner, nextTurn}) => {
             if(gameOver){
                 if(winner == this.socket.id){
-                    gameOverPopUp(true);
+                    this.gameOverPopUp(true);
                 }
                 else{
-                    gameOverPopUp(false);
+                    this.gameOverPopUp(false);
                 }
             }
 
             if(this.socket.id == attackerId){
                 if(hit){
-                    this.enemyArray[x+1][y+1].setTint(0xffffff);
+                    this.enemyArray[x+1][y+1].setTint(0xff0000); // hit is red
                 }
                 this.swapTurn(false);
                 resetButton.setText("Enemy Turn");
             }    
 
             if(this.socket.id == nextTurn){
-                let xcord = A[x+1][0];
-                let ycord = A[0][y+1];
+                let xcord = A[0][x+1];
+                let ycord = A[y+1][0];
                 let tile = this.add.image(xcord + 20, ycord, 'weiß').setDepth(9);
                 if(hit){    
                     tile.setTint(0xff0000);
@@ -259,11 +259,11 @@ export class BattleShip extends Phaser.Scene {
         this.ships.add(this.add.image(480, 400, 'destroyer_q').setOrigin(0,0.5));
         
         // from top to bottom
-        this.ships.add(this.add.image(40,  500, 'carrier_h').setOrigin(0,0));
-		this.ships.add(this.add.image(120, 500, 'battleship_h').setOrigin(0,0));
-		this.ships.add(this.add.image(200, 500, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(280, 500, 'cruiser_h').setOrigin(0,0));
-		this.ships.add(this.add.image(360, 500, 'destroyer_h').setOrigin(0,0));
+        this.ships.add(this.add.image(40,  515, 'carrier_h').setOrigin(0,0.10));
+        this.ships.add(this.add.image(120, 515, 'battleship_h').setOrigin(0,0.11));
+        this.ships.add(this.add.image(200, 520, 'cruiser_h').setOrigin(0,0.16));
+        this.ships.add(this.add.image(280, 520, 'cruiser_h').setOrigin(0,0.16));
+        this.ships.add(this.add.image(360, 520, 'destroyer_h').setOrigin(0,0.25));
 
         this.ships.children.iterate((ship) =>{
             ship.setInteractive({ draggable:true });
@@ -279,12 +279,12 @@ export class BattleShip extends Phaser.Scene {
        const A = Array.from({ length:11}, () => Array(11).fill(0));
 
         for(let i = 0; i < 10; i++){
-            A[i+1][0] = 40 + i*40;
+            A[0][i+1] = 40 + i*40;
             for(let a = 0; a < 10; a++){
                 if(i == 0){
-                    A[0][a+1] = 80 + a*40;
+                    A[a+1][0] = 80 + a*40;
                 }
-                this.add.image(60 + i*40, 80 + a*40, 'weiß').setDepth(0);
+                this.add.image(60 + a*40, 80 + i*40, 'weiß').setDepth(0);
             }   
         }
         return A;
@@ -292,27 +292,28 @@ export class BattleShip extends Phaser.Scene {
 
     // Server functions
     sendHitLocationToServer(x,y){
-        let gameId = document.getElementById("gameId");
+        let gameId = document.getElementById("lobbyCode").textContent;
         this.socket.emit("attack", {gameId, x,y});
     }
 
     sendShipLocationToServer(A){
-        const data = Array.from({ length:11}, () => Array(11).fill(0));
+        let gameId = document.getElementById("lobbyCode").textContent;
+        console.log(gameId);
+        const field = Array.from({ length:10}, () => Array(10).fill(0));
         // clean Array
         for(let i = 0; i < 10; i++) {
             for(let a = 0; a < 10; a++ ){
-                data[i][a] = A[i+1][a+1];
+                field[a][i] = A[a+1][i+1];
             }
         }
-
-        this.socket.emit("submitField", data);
+        this.socket.emit("submitField", {gameId, field});
     }
 
     swapTurn(current){
         for(let i = 0; i < 10; i++){
             for(let a = 0; a < 10; a++){
                 // Make tiles clickable
-                let tile = this.enemyArray[i][a];
+                let tile = this.enemyArray[a+1][i+1];
                 if(current){
                     tile.setInteractive();
                 }
@@ -324,23 +325,27 @@ export class BattleShip extends Phaser.Scene {
     }
 
     gameOverPopUp(iWon){
-        const overlay = this.add.rectangle(400,300,800,600,0x000000,0.6).setDepth(10);
+        const overlay = this.add.tileSprite(640, 360, 1280, 720, 'background').setDepth(10);
         
         let winnerText;
-        if(iWon) winnerText = "Game Over! You Won"; 
-        else winnerText = "Game Over! You Lost";
-        const text = this.add.text(400,200, winnerText).setOrigin(0.5).setDepth(11);
+        if(iWon) winnerText = "Game Over! You Won!"; 
+        else winnerText = "Game Over! You Lost!";
+        const text = this.add.text(640,400, winnerText,{
+            fontFamily: 'Arial',
+            fontSize: '48px',
+            color: '#ffffff',
+            align: 'center'}).setOrigin(0.5).setDepth(11);
 
-        const restartButton = this.add.text(400,400,'Restart',{
+        const restartButton = this.add.text(640,640,'Reload Tab to Play Again',{
             fontFamily: 'Arial',
             fontSize: '28px',
             color: '#ffffff',
             align: 'center',
-            fixedWidth: 200,
-            fixedHeight: 50,
+            //fixedWidth: 200,
+            //fixedHeight: 50,
             backgroundColor: '#2d2d2d'}).setPadding(10).setOrigin(0.5).setDepth(11);
         
-        restartButton.setInteractive().on('pointerdown', () => {this.scene.restart();});
+        /*restartButton.setInteractive().on('pointerdown', () => {this.scene.restart();});
 
         restartButton.on('pointerover',() =>{
             restartButton.setBackgroundColor('#8d8d8d');
@@ -348,6 +353,6 @@ export class BattleShip extends Phaser.Scene {
 
         restartButton.on('pointerout',() =>{
             restartButton.setBackgroundColor('#2d2d2d');
-        });
+        });*/
     }
 }

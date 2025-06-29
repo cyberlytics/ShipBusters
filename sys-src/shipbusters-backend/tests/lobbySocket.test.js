@@ -112,7 +112,7 @@ test("Disconnect sendet playerLeft an verbleibenden Spieler", (done) => {
     });
 
     client2.on("startGame", () => {
-      client2.disconnect(); 
+      client2.emit("quitLobby"); 
     });
 
     client1.on("playerLeft", ({ socketId }) => {

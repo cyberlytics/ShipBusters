@@ -10,10 +10,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const createP = document.getElementById("create");
     const joinDiv = document.getElementById("join");
 
-    const socket = io("http://localhost:3000");
+    const socket = window.socket;//io("http://localhost:3000");
 
     // Helper-Funktion: Warte auf ein Socket-Event als Promise
-    function waitForSocketEvent(socket, eventName, timeout = 10000) {
+    function waitForSocketEvent(socket, eventName, timeout = 4000) {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 socket.off(eventName, onEvent);
@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createLobbyButton.addEventListener("click", async () => {
         try {
-            errorMsgDisplay.visibility = "hidden";
+            errorMsgDisplay.style.visibility = "hidden";
             socket.emit("createGame");
 
             const { gameId } = await waitForSocketEvent(socket, "gameCreated");
@@ -40,21 +40,25 @@ document.addEventListener("DOMContentLoaded", () => {
             lobbyCodeDisplay.style.visibility = "visible";
 
             createLobbyButton.style.visibility = "hidden";
+
+            leaveLobbyButton.style.visibility = "visible";
+            joinDiv.style.visibility = "hidden";
         } catch (err) {
             let errMsg = "Fehler beim Lobby-Erstellen: " + err.message;
             errorMsgDisplay.textContent = errMsg;
-            errorMsgDisplay.visibility = "visible";
+            errorMsgDisplay.style.visibility = "visible";
             console.error(errMsg);
         }
     });
 
     joinLobbyButton.addEventListener("click", async () => {
         try {
-            errorMsgDisplay.visibility = "hidden";
+            errorMsgDisplay.style.visibility = "hidden";
 
             let lobbyCodeStr = lobbyCodeUserInput.value;
             console.log(lobbyCodeStr);
             socket.emit("joinGame", { gameId: lobbyCodeStr });
+            lobbyCodeDisplay.textContent = lobbyCodeStr;
             console.log(lobbyCodeDisplay.textContent);
 
             // markiere Events mit Typ
@@ -73,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (result.type === "error") {
                 let errMsg = "Fehler beim Beitreten: " + result.data.message;
                 errorMsgDisplay.textContent = errMsg;
-                errorMsgDisplay.visibility = "visible";
+                errorMsgDisplay.style.visibility = "visible";
                 console.error(errMsg);
                 return;
             }
@@ -88,16 +92,13 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             let errMsg = "Fehler beim Joinen: " + err.message;
             errorMsgDisplay.textContent = errMsg;
-            errorMsgDisplay.visibility = "visible";
+            errorMsgDisplay.style.visibility = "visible";
             console.error(errMsg);
         }
     });
 
     leaveLobbyButton.addEventListener("click", () => {
-        // falsch
-        //socket.emit("disconnect");
-        // richtig:
-        socket.disconnect();
+        socket.emit("quitLobby");
         lobbyCodeDisplay.textContent = "";
         lobbyCodeDisplay.style.visibility = "visible";
         createLobbyButton.style.visibility = "visible";

@@ -3,7 +3,7 @@ const { createGame, joinGame, removePlayerFromGame } = require("../game/gameMana
 
 function lobbySocket(io) {
   io.on("connection", (socket) => {
-    console.log("gSpieler verbunden:", socket.id);
+    console.log("Spieler verbunden:", socket.id);
 
     // Event zum Lobby erstellen
     socket.on("createGame", () => {
@@ -27,7 +27,7 @@ function lobbySocket(io) {
     });
 
     // Event wenn ein Spieler die Verbindung trennt
-    socket.on("disconnect", () => {
+    socket.on("quitLobby", () => {
       const gameId = removePlayerFromGame(socket.id);
       if (gameId) {
         socket.to(gameId).emit("playerLeft", { socketId: socket.id });
